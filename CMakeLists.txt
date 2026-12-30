@@ -1,5 +1,10 @@
 cmake_minimum_required(VERSION 3.22)
 project(VirtualAccompanist VERSION 0.4.0 LANGUAGES C CXX)
+# On Windows the runtime is built in, so that the application starts on a computer without the Visual C++ package.
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
 
 option(VA_BUILD_DESKTOP "Build the desktop application (needs JUCE)" ON)
 option(VA_BUILD_TESTS "Build the unit tests" ON)

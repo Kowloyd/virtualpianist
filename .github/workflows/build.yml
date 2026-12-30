@@ -2,12 +2,20 @@ name: build
 # Started by hand only: Actions tab, "build", "Run workflow". Pushing code does not start a build.
 on:
   workflow_dispatch:
+    inputs:
+      system:
+        description: What to build
+        type: choice
+        default: windows
+        options: [windows, macos, linux, everything]
+permissions:
+  contents: read
 jobs:
   desktop:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        os: ${{ fromJSON(inputs.system == 'windows' && '["windows-latest"]' || inputs.system == 'macos' && '["macos-latest"]' || inputs.system == 'linux' && '["ubuntu-24.04"]' || '["ubuntu-24.04", "macos-latest", "windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -25,7 +33,19 @@ jobs:
       - name: Test
         if: runner.os != 'Linux'
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: Keep the application
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VirtualAccompanist-${{ runner.os }}
+          path: |
+            build/apps/desktop/VirtualAccompanist_artefacts/Release/
+            !**/*.lib
+            !**/*.exp
+          if-no-files-found: warn
+          retention-days: 30
   sanitizers:
+    if: inputs.system == 'everything'
     runs-on: ubuntu-24.04
     strategy:
       matrix:
@@ -36,12 +56,14 @@ jobs:
       - run: cmake --build --preset ${{ matrix.preset }} --parallel
       - run: ctest --test-dir build-${{ matrix.preset }} --output-on-failure
   ios-core:
+    if: inputs.system == 'everything'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
       - run: cmake -S . -B build -G Xcode -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_DEPLOYMENT_TARGET=16.0
       - run: cmake --build build --config Release --target va_core -- -sdk iphoneos CODE_SIGNING_ALLOWED=NO
   android-core:
+    if: inputs.system == 'everything'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

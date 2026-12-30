@@ -1,0 +1,8 @@
+Copyright 2026. All rights reserved.
+
+No licence has been chosen for this source code yet. The choice depends on how JUCE is
+licensed for this product: under AGPLv3 the application must also be offered under
+AGPLv3 terms; a closed-source product needs a commercial JUCE licence tier.
+See docs/development/LICENSING.md.
+
+Third-party code in third_party/ keeps its own licences, included beside it.

@@ -1,0 +1,22 @@
+# Changelog
+
+## 0.2.0 (30 December 2026)
+- MIDI devices: several pianos and keyboards at once, hot-plug, per-device settings, monitor, all notes off.
+- Each track can play on any connected device and channel.
+- PLAY, STOP and CONTINUE from the next bar, with count-in and other targets.
+- New central screen: tempo with tap and typing, dynamics level and contrast, Humanize, large position display.
+- Rule-based Humanize with six characters. It is not AI.
+- Playable on-screen keyboard; parts panel with mute, solo, visibility and routing.
+- New look, inspired by the inside of a grand piano.
+- Changed: dynamics now follow a curve that keeps contrasts, so levels other than 100% sound different from 0.1.
+- Changed: tempo and edits during playback no longer cut sounding notes.
+- Changed: MIDI keyboards are set up under MIDI devices instead of Audio settings; keyboards chosen in 0.1 need choosing again.
+- Project format 2. Projects from 0.1 open; 0.1 cannot open projects from 0.2.
+
+## 0.1.0 (30 December 2026)
+First functional foundation.
+- Shared C++20 core: MIDI files, tempo and meter maps, score model, automation, project files, undo, playback engine, offline rendering.
+- Desktop application: piano roll, transport, tempo, dynamics and volume, automation lanes, autosave and recovery, MIDI and WAV export, MIDI keyboard input.
+- Command-line tool for inspecting, converting and rendering.
+- Unit, interface and sanitizer tests; CI definition for five platforms.
+- Architecture, licensing register, roadmap and status documents.

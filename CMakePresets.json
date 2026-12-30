@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {"name": "release", "binaryDir": "${sourceDir}/build", "cacheVariables": {"CMAKE_BUILD_TYPE": "Release"}},
+    {"name": "core", "binaryDir": "${sourceDir}/build-core", "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "VA_BUILD_DESKTOP": "OFF"}},
+    {"name": "asan", "inherits": "core", "binaryDir": "${sourceDir}/build-asan", "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo", "VA_SANITIZE": "address,undefined"}},
+    {"name": "tsan", "inherits": "core", "binaryDir": "${sourceDir}/build-tsan", "cacheVariables": {"CMAKE_BUILD_TYPE": "RelWithDebInfo", "VA_SANITIZE": "thread"}}
+  ],
+  "buildPresets": [
+    {"name": "release", "configurePreset": "release", "configuration": "Release"},
+    {"name": "core", "configurePreset": "core", "configuration": "Release"},
+    {"name": "asan", "configurePreset": "asan"},
+    {"name": "tsan", "configurePreset": "tsan"}
+  ]
+}

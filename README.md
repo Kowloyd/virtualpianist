@@ -1,0 +1,62 @@
+# Virtual Accompanist
+
+A standalone music application for shaping expressive piano performance. This is version 0.2.0. It opens MIDI files and
+plays them through the computer or through connected digital pianos, with tempo, dynamics and a rule-based Humanize under direct control.
+
+**Not in this version:** the AI pianists, the sampled piano, notation, PDF import, live following and plug-in hosting. The app's own sound is a plain test tone; for piano sound, connect a digital piano. See
+[STATUS.md](docs/development/STATUS.md).
+
+## Build
+
+You need CMake 3.22 or newer, Git, and a C++20 compiler (Visual Studio 2022, Xcode 15, GCC 13 or Clang 18). JUCE 9.0.7 is downloaded automatically.
+
+On Ubuntu or Debian, first install:
+
+```sh
+sudo apt install build-essential cmake git libasound2-dev libjack-jackd2-dev libfreetype-dev libfontconfig1-dev \
+  libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev libxrandr-dev libxrender-dev libxi-dev
+```
+
+Then, on any system:
+
+```sh
+cmake --preset release
+cmake --build --preset release --parallel
+```
+
+The application is in `build/apps/desktop/VirtualAccompanist_artefacts/`. Try it with `resources/demo/evening_waltz.mid`.
+
+| To | Do |
+|---|---|
+| Use a JUCE copy you already have | add `-DVA_JUCE_PATH=/path/to/JUCE` to the first command |
+| Build only the core and tests (no JUCE, fast) | use the preset `core` instead of `release` |
+| Run the tests | `ctest --test-dir build -C Release --output-on-failure` |
+
+## Using the application
+
+| Action | Control |
+|---|---|
+| Play or stop / return to start | Space / Home |
+| Continue from the next bar | Enter |
+| All notes off | Esc twice |
+| Play notes on the computer keyboard | A to P, with the Keyboard panel open |
+| Move the play position | Click the ruler |
+| Zoom / scroll sideways | Ctrl or Cmd + wheel / Shift + wheel |
+| Select notes | Click or drag; Shift adds; Ctrl or Cmd + A selects all |
+| Transpose / by an octave | Up, Down / with Shift |
+| Change velocity | Alt + Up, Down |
+| Automation | Click to add, drag to move, double-click to remove, right-click for the curve shape |
+
+## Connecting a digital piano
+1. Connect the piano by USB and switch it on. Open **MIDI devices**; it should appear under both headings.
+2. Under *Pianos and sound modules*, switch on **Use** and press **Test**. You should hear four notes from the piano.
+3. Open **Parts** and choose the piano as the output of each part. Press PLAY.
+4. If each key you play sounds twice, switch off *Play in app* for that keyboard.
+
+Command line: `va_cli info|convert|perform|render <input> [output]`.
+
+## Documents
+- [Architecture](docs/architecture/ARCHITECTURE.md) , [MIDI and ensembles](docs/architecture/ENSEMBLE_AND_MIDI.md), [transport and screen](docs/architecture/PERFORMANCE_CONTROL.md), [project format](docs/architecture/PROJECT_FORMAT.md)
+- [Roadmap](docs/development/ROADMAP.md), [status](docs/development/STATUS.md), [platforms](docs/development/PLATFORMS.md), [known issues](docs/development/TECH_DEBT.md)
+- [Licensing](docs/development/LICENSING.md): read this before distributing anything
+- [Verification](docs/testing/VERIFICATION.md)

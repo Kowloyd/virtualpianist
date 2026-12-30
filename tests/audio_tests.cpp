@@ -223,6 +223,29 @@ TEST_CASE("Tone: correct pitch, velocity response and pedal") {
     CHECK(render({{0, 0xB0, 64, 127}, {0, 0x90, 60, 90}, {100, 0x80, 60, 0}}, 48000).second == 1);
     CHECK(render({{0, 0xB0, 64, 127}, {0, 0x90, 60, 90}, {100, 0x80, 60, 0}, {200, 0xB0, 64, 0}}, 48000).second == 0);
 }
+TEST_CASE("Engine: very loud music is limited, normal levels are untouched") {
+    struct Constant final : Instrument {
+        float level = 0;
+        std::string name() const override { return "constant"; }
+        void prepare(double, int) override {}
+        void process(const AudioBlock& b, std::span<const BlockEvent>) noexcept override { for (int i = 0; i < b.numFrames; ++i) b.channel(0)[i] += level; }
+    };
+    float previous = 0.0f;
+    for (float in : {0.1f, 0.79f, 0.9f, 1.5f, 10.0f}) {
+        PlaybackEngine e;
+        auto c = std::make_unique<Constant>();
+        c->level = in;
+        e.setInstrument(std::move(c));
+        e.prepare(48000.0, 64);
+        std::vector<float> l(64), r(64);
+        float* ch[] = {l.data(), r.data()};
+        e.process({ch, 2, 0, 64});
+        if (in < 0.8f) CHECK(l[63] == doctest::Approx(in));
+        CHECK(l[63] <= 1.0f);
+        CHECK(l[63] >= previous);
+        previous = l[63];
+    }
+}
 TEST_CASE("Rendering: audio is independent of block size and written correctly") {
     const Project p = projectOf(scaleScore(12, 240));
     const auto a = renderOffline(planOf(p), std::make_unique<DiagnosticTone>(), -6.0, 512);

@@ -25,6 +25,8 @@ MainComponent::MainComponent(Options options)
     setUpButton(undo_, "Undo", "Undo (Ctrl/Cmd+Z)", [this] { session_.store().undo(); });
     setUpButton(redo_, "Redo", "Redo (Ctrl/Cmd+Shift+Z)", [this] { session_.store().redo(); });
     setUpButton(audio_, "Audio", "Choose the audio output", [this] { showAudioSettings(); });
+    setUpButton(piano_, "Piano", "Sound of the built-in concert grand", [this] { showPiano(); });
+    piano_.setEnabled(false);
     setUpButton(devices_, "MIDI devices", "Connect digital pianos and keyboards", [this] { showDevices(); });
     setUpButton(panic_, "All notes off", "Stop every sound on every instrument (Esc twice)", [this] { session_.panic(); say("All notes off"); });
     panic_.setColour(juce::TextButton::textColourOffId, colour::felt.brighter(0.2f));
@@ -130,7 +132,8 @@ MainComponent::MainComponent(Options options)
     session_.setAutosave(toPath(options_.settingsFolder.getChildFile("recovery.vaproj")), std::chrono::seconds(20));
     setSize(1240, 820);
     projectChanged(true);
-    say("Playback uses a test tone. Connect a digital piano under MIDI devices for real piano sound.");
+    restorePianoSettings();
+    loadPiano();
 
     if (options_.openAudio) {
         if (const auto file = deviceSettingsFile(); file.existsAsFile())
@@ -322,6 +325,62 @@ void MainComponent::showContinueMenu() {
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(continueMenu_));
 }
 
+Session::InstrumentFactory MainComponent::instruments() const {
+    if (pianoBank_ == nullptr) return [] { return std::make_unique<DiagnosticTone>(); };
+    return [bank = pianoBank_, controls = pianoControls_] { return std::make_unique<SampledPiano>(bank, controls); };
+}
+
+void MainComponent::loadPiano() {
+    auto folder = options_.pianoFolder;
+    if (folder == juce::File()) {
+        if (!options_.openAudio) return;
+        const auto app = juce::File::getSpecialLocation(juce::File::currentApplicationFile);
+        folder = app.isDirectory() ? app.getChildFile("Contents/Resources/piano") : app.getSiblingFile("piano");
+    }
+    say("Loading the piano...");
+    background_.addJob([safe = juce::Component::SafePointer(this), folder] {
+        auto loaded = std::make_shared<Result<std::shared_ptr<const PianoBank>>>(PianoBank::load(toPath(folder)));
+        juce::MessageManager::callAsync([safe, loaded] {
+            if (safe == nullptr) return;
+            if (*loaded) safe->installPiano(loaded->value());
+            else safe->say("The piano could not be loaded, so a test tone plays instead. " + juce::String::fromUTF8(loaded->error().c_str()), true);
+        });
+    });
+}
+
+void MainComponent::installPiano(std::shared_ptr<const PianoBank> bank) {
+    pianoBank_ = std::move(bank);
+    const auto swap = [this] { session_.setInstrumentFactory(instruments()); };
+    if (device_ != nullptr) device_->whileStopped(swap); else swap();
+    piano_.setEnabled(true);
+    if (status_.getText().startsWith("Loading")) say("The concert grand is ready.");
+}
+
+void MainComponent::showPiano() {
+    if (pianoBank_ == nullptr) return;
+    auto panel = std::make_unique<PianoPanel>(pianoControls_, juce::String::fromUTF8(pianoBank_->credit.c_str()), [safe = juce::Component::SafePointer(this)] { if (safe != nullptr) safe->savePianoSettings(); });
+    juce::CallOutBox::launchAsynchronously(std::move(panel), piano_.getScreenBounds(), nullptr);
+}
+
+void MainComponent::savePianoSettings() const {
+    juce::XmlElement x("PIANO");
+    x.setAttribute("room", static_cast<double>(pianoControls_->room.load()));
+    x.setAttribute("resonance", static_cast<double>(pianoControls_->resonance.load()));
+    x.setAttribute("brightness", static_cast<double>(pianoControls_->brightness.load()));
+    x.setAttribute("mechanics", static_cast<double>(pianoControls_->mechanics.load()));
+    x.writeTo(options_.settingsFolder.getChildFile("piano.xml"));
+}
+
+void MainComponent::restorePianoSettings() {
+    const auto x = juce::parseXML(options_.settingsFolder.getChildFile("piano.xml"));
+    if (x == nullptr) return;
+    const auto read = [&](const char* name, std::atomic<float>& v) { v.store(juce::jlimit(0.0f, 1.0f, static_cast<float>(x->getDoubleAttribute(name, static_cast<double>(v.load()))))); };
+    read("room", pianoControls_->room);
+    read("resonance", pianoControls_->resonance);
+    read("brightness", pianoControls_->brightness);
+    read("mechanics", pianoControls_->mechanics);
+}
+
 void MainComponent::showDevices() {
     if (deviceWindow_ == nullptr) {
         juce::DialogWindow::LaunchOptions o;
@@ -416,6 +475,7 @@ void MainComponent::resized() {
     files.removeFromLeft(kGap);
     for (auto* b : {&undo_, &redo_}) { b->setBounds(files.removeFromLeft(60)); files.removeFromLeft(kGap); }
     panic_.setBounds(files.removeFromRight(narrow ? 96 : 104)); files.removeFromRight(kGap);
+    piano_.setBounds(files.removeFromRight(62)); files.removeFromRight(kGap);
     audio_.setBounds(files.removeFromRight(62)); files.removeFromRight(kGap);
     devices_.setBounds(files.removeFromRight(narrow ? 88 : 110));
     head.removeFromTop(14);
@@ -582,7 +642,7 @@ void MainComponent::showExportMenu() {
     juce::PopupMenu menu;
     menu.addItem("MIDI as written", [this] { exportTo("Export MIDI", "mid", [this](const auto& p) { return session_.exportMidi(p, false); }); });
     menu.addItem("MIDI as performed (tempo and dynamics applied)", [this] { exportTo("Export MIDI", "mid", [this](const auto& p) { return session_.exportMidi(p, true); }); });
-    menu.addItem("Audio, WAV 24-bit 48 kHz (test tone)", !rendering_, false, [this] { exportAudio(); });
+    menu.addItem("Audio, WAV 24-bit 48 kHz ", !rendering_, false, [this] { exportAudio(); });
     menu.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(export_));
 }
 
@@ -606,7 +666,7 @@ void MainComponent::exportAudio() {
         rendering_ = true;
         say("Exporting audio...");
         // The job works on its own copy of the project, so editing can continue meanwhile.
-        auto copy = std::make_shared<Session>([] { return std::make_unique<DiagnosticTone>(); });
+        auto copy = std::make_shared<Session>(instruments());
         copy->store().replace(session_.store().project(), true);
         background_.addJob([safe = juce::Component::SafePointer(this), copy, path] {
             juce::String error;

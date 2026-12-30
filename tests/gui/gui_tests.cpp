@@ -37,7 +37,7 @@ int main(int argc, char** argv) {
     const auto midi = dir.path / "piece.mid";
     if (!va::writeFileAtomically(midi, bytes.data(), bytes.size())) return 2;
     {
-        va::ui::MainComponent ui({false, juce::File(juce::String(dir.path.string())).getChildFile("settings")});
+        va::ui::MainComponent ui({false, juce::File(juce::String(dir.path.string())).getChildFile("settings"), juce::File(VA_PIANO_FOLDER)});
         auto& store = ui.session().store();
         const auto notes = [&] { return store.project().score->noteCount(); };
         screenshot(ui, shots, "empty.png");
@@ -48,6 +48,12 @@ int main(int argc, char** argv) {
             for (auto* child : c.getChildren()) { if (auto* b = dynamic_cast<juce::Button*>(child); b != nullptr && b->getButtonText().startsWith(text)) return b; if (auto* b = find(*child, text)) return b; }
             return nullptr;
         };
+        for (int i = 0; i < 200 && !ui.pianoReady(); ++i) wait(50);
+        check(ui.pianoReady(), "the piano loads in the background");
+        {
+            va::ui::PianoPanel panel(std::make_shared<va::PianoControls>(), "Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0, shortened and converted to 16 bit", {});
+            screenshot(panel, shots, "piano.png");
+        }
         const auto press = [&](const char* text) { auto* b = find(ui, text); if (b == nullptr || !b->isEnabled()) return false; b->triggerClick(); wait(60); return true; };
         ui.session().prepareAudio(48000.0, 480);
         ui.openFile(juce::File(juce::String(midi.string())));

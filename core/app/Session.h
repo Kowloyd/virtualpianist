@@ -21,6 +21,10 @@ public:
     /// Without a MIDI backend, external devices are unavailable and tracks routed to them are silent.
     explicit Session(InstrumentFactory factory, std::unique_ptr<MidiBackend> midiBackend = nullptr);
 
+    /// Changes the instrument for playback and later renders. Only while no audio callback can be running;
+    /// call prepareAudio() before it runs again.
+    void setInstrumentFactory(InstrumentFactory factory);
+
     EventBus& bus() noexcept { return bus_; }
     ProjectStore& store() noexcept { return store_; }
     PlaybackEngine& engine() noexcept { return engine_; }

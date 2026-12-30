@@ -1,9 +1,9 @@
 # Virtual Accompanist
 
-A standalone music application for shaping expressive piano performance. This is version 0.2.0. It opens MIDI files and
-plays them through the computer or through connected digital pianos, with tempo, dynamics and a rule-based Humanize under direct control.
+A standalone music application for shaping expressive piano performance. This is version 0.3.0. It opens MIDI files and
+plays them on a recorded concert grand or through connected digital pianos, with tempo, dynamics and a rule-based Humanize under direct control.
 
-**Not in this version:** the AI pianists, the sampled piano, notation, PDF import, live following and plug-in hosting. The app's own sound is a plain test tone; for piano sound, connect a digital piano. See
+**Not in this version:** the AI pianists, notation, PDF import, live following and plug-in hosting. See
 [STATUS.md](docs/development/STATUS.md).
 
 ## Build
@@ -54,6 +54,8 @@ The application is in `build/apps/desktop/VirtualAccompanist_artefacts/`. Try it
 4. If each key you play sounds twice, switch off *Play in app* for that keyboard.
 
 Command line: `va_cli info|convert|perform|render <input> [output]`.
+
+The piano is a modified version of Salamander Grand Piano V3 by Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 
 ## Documents
 - [Architecture](docs/architecture/ARCHITECTURE.md) , [MIDI and ensembles](docs/architecture/ENSEMBLE_AND_MIDI.md), [transport and screen](docs/architecture/PERFORMANCE_CONTROL.md), [project format](docs/architecture/PROJECT_FORMAT.md)

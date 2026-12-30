@@ -1,4 +1,4 @@
-# Feature status, version 0.2.0
+# Feature status, version 0.3.0
 
 **Complete** = works and is tested. **Partial** = the listed part works. **Planned** = no code yet.
 
@@ -19,5 +19,5 @@
 | Ensembles, musicians, setup assistant | Planned | Data model designed | |
 | MusicXML, PDF recognition, notation view | Planned | | |
 | Live following, accompaniment, practice | Planned | | |
-| Piano Sound Engine | Planned | **The app's own sound is a test tone** | |
+| Piano Sound Engine | Partial | One concert grand: 5 layers, half-pedal, sostenuto, una corda, resonance, release noise, room | Other pianos, round robins, streaming, tuning and temperament, microphone positions |
 | Plug-in host, mixer channels, mobile apps | Planned | | |

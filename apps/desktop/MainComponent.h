@@ -3,6 +3,7 @@
 #include "gui/shared/DevicePanel.h"
 #include "gui/shared/KeyboardView.h"
 #include "gui/shared/PartsPanel.h"
+#include "gui/shared/PianoPanel.h"
 #include "gui/shared/PianoRoll.h"
 #include "gui/shared/StringField.h"
 #include "gui/shared/Theme.h"
@@ -18,6 +19,8 @@ public:
     struct Options {
         bool openAudio = true; ///< Also opens MIDI devices.
         juce::File settingsFolder;
+        /// Where piano.json is; searched beside the application when empty and openAudio is set.
+        juce::File pianoFolder;
     };
     explicit MainComponent(Options options);
     ~MainComponent() override;
@@ -27,6 +30,7 @@ public:
     AutomationEditor& automation() noexcept { return lane_; }
     void setPanel(const juce::String& name, bool open);
     void openFile(const juce::File& file);
+    [[nodiscard]] bool pianoReady() const noexcept { return pianoBank_ != nullptr; }
     /// Asks about unsaved changes when there are any, then continues unless the user cancels.
     void confirmDiscard(std::function<void()> next);
     void offerRecovery();
@@ -54,12 +58,18 @@ private:
     void exportAudio();
     void showAudioSettings();
     void showDevices();
+    void showPiano();
+    void loadPiano();
+    void installPiano(std::shared_ptr<const PianoBank> bank);
+    void savePianoSettings() const;
+    void restorePianoSettings();
     void warnAboutDevices();
     void showContinueMenu();
     void setHumanize(bool on);
     void tapTempo();
     void nudgeTempo(double bpm);
     void updateTransport();
+    [[nodiscard]] Session::InstrumentFactory instruments() const;
     [[nodiscard]] KeyStates currentKeys(double tick);
     void drawCard(juce::Graphics& g, juce::Rectangle<int> area, const juce::String& title) const;
     void say(const juce::String& text, bool isError = false);
@@ -70,7 +80,7 @@ private:
     Theme theme_;
     Session session_;
     Timeline timeline_;
-    juce::TextButton open_, save_, export_, undo_, redo_, audio_, devices_, panic_, clearLane_;
+    juce::TextButton open_, save_, export_, undo_, redo_, audio_, devices_, piano_, panic_, clearLane_;
     juce::TextButton play_, stop_, continue_, continueMenu_, rewind_, slower_, faster_, tap_;
     juce::TextButton showKeyboard_, showRoll_, showAutomation_, showParts_;
     juce::Label status_, bpm_;
@@ -87,6 +97,8 @@ private:
     std::unique_ptr<juce::FileChooser> chooser_;
     juce::ThreadPool background_{juce::ThreadPoolOptions{}.withNumberOfThreads(1)};
     std::unique_ptr<platform::JuceAudioDevice> device_;
+    std::shared_ptr<PianoControls> pianoControls_ = std::make_shared<PianoControls>();
+    std::shared_ptr<const PianoBank> pianoBank_;
     std::unique_ptr<juce::DialogWindow> deviceWindow_;
     std::optional<juce::MidiDeviceListConnection> deviceListener_;
     TapTempo taps_;

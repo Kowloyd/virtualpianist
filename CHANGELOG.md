@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (30 December 2026)
+- A real piano: a recorded concert grand with five velocity layers, on all 88 keys, included with the application.
+- Dampers with half-pedalling, sostenuto and una corda; string resonance; key and pedal noises; room sound.
+- Piano panel: room, resonance, brightness and mechanical noise.
+- A soft limiter keeps very loud passages from distorting harshly.
+- The build on GitHub starts only by hand.
+
 ## 0.2.0 (30 December 2026)
 - MIDI devices: several pianos and keyboards at once, hot-plug, per-device settings, monitor, all notes off.
 - Each track can play on any connected device and channel.

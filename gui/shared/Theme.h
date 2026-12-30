@@ -31,6 +31,7 @@ public:
     juce::Font getComboBoxFont(juce::ComboBox&) override { return font(14.5f); }
     juce::Font getPopupMenuFont() override { return font(15.0f); }
     void drawButtonBackground(juce::Graphics&, juce::Button&, const juce::Colour&, bool over, bool down) override;
+    void drawCallOutBoxBackground(juce::CallOutBox&, juce::Graphics&, const juce::Path&, juce::Image&) override;
     void drawButtonText(juce::Graphics&, juce::TextButton&, bool, bool) override;
     void drawComboBox(juce::Graphics&, int w, int h, bool, int, int, int, int, juce::ComboBox&) override;
     void drawToggleButton(juce::Graphics&, juce::ToggleButton&, bool over, bool) override;

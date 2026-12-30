@@ -13,6 +13,8 @@ Checked on 30 December 2026. This is an engineering summary, not legal advice. H
 | ONNX Runtime | MIT (from memory; confirm when it is added) | None expected | No |
 | nlohmann/json 3.12.0 | MIT | Include the notice | Yes |
 | doctest 2.5.0 | MIT | Tests only, not shipped | Yes |
+| Salamander Grand Piano V3 by Alexander Holm (piano recordings) | CC BY 3.0 | Commercial use allowed; the credit must be shown. It is in the Piano panel and in `resources/piano/README.md` | Yes |
+| dr_flac | Public domain or MIT-0 | None | Yes |
 | Demo piece *Evening Waltz* | Written for this project | None | Yes |
 
 ## Training data
@@ -25,13 +27,6 @@ Checked on 30 December 2026. This is an engineering summary, not legal advice. H
 | Aria-MIDI, GiantMIDI-Piano, PiJAMA | Transcribed from recordings; licences not yet checked | **Assume no** |
 | Own commissioned recordings | Contract must cover training, derived models and commercial use | **Yes** |
 
-## Piano samples to evaluate for phase 4
-
-| Library | Reported terms (confirm at source) |
-|---|---|
-| Salamander Grand Piano | CC BY 3.0 |
-| Versilian Community Sample Library pianos | CC0 |
-
 ## Sources
 - https://juce.com/legal/juce-9-licence/
 - https://steinbergmedia.github.io/vst3_dev_portal/pages/VST+3+Licensing/VST3+License
@@ -40,3 +35,4 @@ Checked on 30 December 2026. This is an engineering summary, not legal advice. H
 - https://magenta.tensorflow.org/datasets/maestro and the mirdata MAESTRO loader (licence text)
 - https://github.com/BetsyTang/ATEPP (README and disclaimer.md)
 - https://github.com/ilya16/PianoCoRe
+- https://github.com/sfzinstruments/SalamanderGrandPiano (LICENSE)

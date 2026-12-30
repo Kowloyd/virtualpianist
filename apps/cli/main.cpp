@@ -1,6 +1,7 @@
 // Command-line front end: inspects, converts and renders without a GUI or audio device.
 #include "core/app/Session.h"
 #include "core/audio/DiagnosticTone.h"
+#include "core/piano/SampledPiano.h"
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -11,7 +12,7 @@ int usage() {
               "  va_cli info    <file.mid|file.vaproj>\n"
               "  va_cli convert <input> <output.vaproj|output.mid>   (.mid = as written)\n"
               "  va_cli perform <input> <output.mid>                 (tempo and dynamics applied)\n"
-              "  va_cli render  <input> <output.wav> [sampleRate]    (diagnostic tone, not the piano)");
+              "  va_cli render  <input> <output.wav> [sampleRate] [piano folder]    (test tone without a piano folder)");
     return 2;
 }
 int fail(const std::string& message) { std::fprintf(stderr, "Error: %s\n", message.c_str()); return 1; }
@@ -20,7 +21,17 @@ int fail(const std::string& message) { std::fprintf(stderr, "Error: %s\n", messa
 int main(int argc, char** argv) {
     if (argc < 3) return usage();
     const std::string command = argv[1];
-    va::Session session([] { return std::make_unique<va::DiagnosticTone>(); });
+    std::shared_ptr<const va::PianoBank> bank;
+    if (command == "render" && argc > 5) {
+        auto loaded = va::PianoBank::load(argv[5]);
+        if (!loaded) return fail(loaded.error());
+        bank = std::move(loaded).value();
+    }
+    const auto controls = std::make_shared<va::PianoControls>();
+    va::Session session([&]() -> std::unique_ptr<va::Instrument> {
+        if (bank) return std::make_unique<va::SampledPiano>(bank, controls);
+        return std::make_unique<va::DiagnosticTone>();
+    });
     const auto opened = session.open(argv[2]);
     if (!opened) return fail(opened.error());
     for (const auto& w : opened.value().warnings) std::fprintf(stderr, "Note: %s\n", w.c_str());

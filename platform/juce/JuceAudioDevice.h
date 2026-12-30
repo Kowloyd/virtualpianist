@@ -12,6 +12,8 @@ public:
     ~JuceAudioDevice() override;
     /// Opens the saved or default output device. Returns an empty string or an error message.
     juce::String open(const juce::XmlElement* savedState);
+    /// Runs `change` while the audio callback is guaranteed not to run, then resumes.
+    void whileStopped(const std::function<void()>& change);
     [[nodiscard]] juce::AudioDeviceManager& manager() noexcept { return manager_; }
     [[nodiscard]] bool running() const { auto* d = manager_.getCurrentAudioDevice(); return d != nullptr && d->isPlaying(); }
 private:

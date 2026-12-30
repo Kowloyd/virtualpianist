@@ -15,6 +15,7 @@ target_sources(va_gui_sources INTERFACE
     ${CMAKE_SOURCE_DIR}/gui/shared/StringField.cpp
     ${CMAKE_SOURCE_DIR}/gui/shared/KeyboardView.cpp
     ${CMAKE_SOURCE_DIR}/gui/shared/PartsPanel.cpp
+    ${CMAKE_SOURCE_DIR}/gui/shared/PianoPanel.cpp
     ${CMAKE_SOURCE_DIR}/gui/shared/DevicePanel.cpp
     ${CMAKE_SOURCE_DIR}/platform/juce/JuceAudioDevice.cpp
     ${CMAKE_SOURCE_DIR}/platform/juce/JuceMidiBackend.cpp
@@ -30,11 +31,19 @@ juce_add_gui_app(VirtualAccompanist PRODUCT_NAME "Virtual Accompanist" COMPANY_N
     BUNDLE_ID com.virtualaccompanist.app)
 target_sources(VirtualAccompanist PRIVATE Main.cpp)
 va_configure_gui(VirtualAccompanist)
+# The recordings travel with the application.
+if(APPLE)
+    set(VA_PIANO_DESTINATION "$<TARGET_BUNDLE_CONTENT_DIR:VirtualAccompanist>/Resources/piano")
+else()
+    set(VA_PIANO_DESTINATION "$<TARGET_FILE_DIR:VirtualAccompanist>/piano")
+endif()
+add_custom_command(TARGET VirtualAccompanist POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/resources/piano" "${VA_PIANO_DESTINATION}" VERBATIM)
 
 if(VA_BUILD_TESTS)
     juce_add_console_app(va_gui_tests PRODUCT_NAME "va_gui_tests")
     target_sources(va_gui_tests PRIVATE ${CMAKE_SOURCE_DIR}/tests/gui/gui_tests.cpp)
-    va_configure_gui(va_gui_tests JUCE_MODAL_LOOPS_PERMITTED=1)
+    va_configure_gui(va_gui_tests JUCE_MODAL_LOOPS_PERMITTED=1 VA_PIANO_FOLDER="${CMAKE_SOURCE_DIR}/resources/piano")
     # On Linux this test needs a display; use xvfb-run on a server.
     add_test(NAME va_gui_tests COMMAND va_gui_tests)
 endif()

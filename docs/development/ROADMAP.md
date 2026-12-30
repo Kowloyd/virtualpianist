@@ -9,7 +9,7 @@ One plan for all three briefs. Sizes are relative (S, M, L, XL), not calendar es
 | 3 | **Done:** transport, central screen, keyboard, rule-based Humanize (0.2) | L | A pianist uses STOP and CONTINUE in a real practice session |
 | 4 | First Clavinova session: hardware tests, measured latency, first device profile, MIDI clock, audio return | L | Tests 1 to 5 of brief 2 passed and recorded |
 | 5 | MusicXML import and export, voices, staves, repeats | L | Reference files survive; CONTINUE works in a score with repeats |
-| 6 | Sampled grand piano with half-pedal and resonance | XL | Blind comparison; no dropouts at 128 samples |
+| 6 | **Done in software:** sampled grand piano with half-pedal and resonance (0.3) | XL | Judged by pianists; no dropouts at 128 samples on real hardware (**not done**) |
 | 7 | Parts, musicians, setup assistant, routing matrix | L | Trio, quartet and quintet proposed correctly; everything can be corrected |
 | 8 | Notation view | L | Follows playback; selection matches the piano roll |
 | 9 | Following a live MIDI player | XL | Keeps its place through wrong notes, rubato and jumps |
@@ -20,7 +20,7 @@ One plan for all three briefs. Sizes are relative (S, M, L, XL), not calendar es
 | 14 | iOS, iPadOS, Android | XL | Runs on reference devices without dropouts |
 | 15 | Following acoustic instruments; release | XL | |
 
-**Why this order.** A connected Clavinova gives real piano sound now, so milestone 4 delivers more than any other step of its size. MusicXML comes before PDF because PDF recognition produces MusicXML. Following comes after
+**Why this order.** Milestone 4 comes next because nothing has been tried on a real computer or instrument yet. MusicXML comes before PDF because PDF recognition produces MusicXML. Following comes after
 parts, because the app must know which part is played live.
 
 **Start now, in parallel:** the JUCE licence route, dataset rights and a recording pilot, and the choice of a score recognition engine.

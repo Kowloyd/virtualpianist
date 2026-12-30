@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(VirtualAccompanist VERSION 0.2.0 LANGUAGES C CXX)
+project(VirtualAccompanist VERSION 0.3.0 LANGUAGES C CXX)
 
 option(VA_BUILD_DESKTOP "Build the desktop application (needs JUCE)" ON)
 option(VA_BUILD_TESTS "Build the unit tests" ON)
@@ -45,6 +45,8 @@ add_library(va_core STATIC
     core/devices/MidiDeviceManager.cpp
     core/projects/ProjectFile.cpp
     core/projects/ProjectStore.cpp
+    core/piano/PianoBank.cpp
+    core/piano/SampledPiano.cpp
     core/audio/DiagnosticTone.cpp
     core/audio/PlaybackPlan.cpp
     core/audio/PlaybackEngine.cpp

@@ -70,7 +70,7 @@ void PartsPanel::refresh() {
             if (onHiddenChanged) onHiddenChanged(hidden_);
         });
 
-        row->output.addItem("This app (test tone)", 1);
+        row->output.addItem("This app", 1);
         int selected = 1;
         for (std::size_t i = 0; i < outputs.size(); ++i) {
             row->output.addItem(juce::String::fromUTF8(outputs[i].device.name.c_str()) + (outputs[i].connected ? "" : " (not connected)"), static_cast<int>(i) + 2);

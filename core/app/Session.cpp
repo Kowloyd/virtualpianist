@@ -25,6 +25,11 @@ Session::Session(InstrumentFactory factory, std::unique_ptr<MidiBackend> backend
     refreshPlan();
 }
 
+void Session::setInstrumentFactory(InstrumentFactory factory) {
+    factory_ = std::move(factory);
+    engine_.setInstrument(factory_());
+}
+
 PlaybackPlan Session::compile(double sampleRate) {
     return PlaybackPlan::compile(store_.project(), registry_, performer(), sampleRate,
                                  [this](const DeviceRef& d) { return midi_.destinationFor(d); });

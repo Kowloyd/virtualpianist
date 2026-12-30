@@ -109,4 +109,11 @@ void Theme::drawLinearSlider(juce::Graphics& g, int x, int y, int w, int h, floa
     g.fillRect(knob.withSizeKeepingCentre(1.6f, 12.0f));
 }
 
+void Theme::drawCallOutBoxBackground(juce::CallOutBox&, juce::Graphics& g, const juce::Path& path, juce::Image&) {
+    g.setColour(colour::panel);
+    g.fillPath(path);
+    g.setColour(colour::line.brighter(0.2f));
+    g.strokePath(path, juce::PathStrokeType(1.0f));
+}
+
 } // namespace va::ui

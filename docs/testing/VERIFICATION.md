@@ -1,14 +1,15 @@
-# Verification record, version 0.2.0
+# Verification record, version 0.3.0
 
 Run on 30 December 2026, Ubuntu 24.04 x64.
 
 | Check | Result |
 |---|---|
-| Core tests, GCC 13.3 and Clang 18.1, warnings as errors | 82 of 82 passed with both |
-| Core tests, address and undefined-behaviour sanitizers | 82 of 82 passed, no findings |
-| Core tests, thread sanitizer | 82 of 82 passed. It first found a real race in the device list, which was fixed |
-| Interface tests on a virtual display | 21 of 21 passed |
-| Clean build from the release zip | Succeeded; both test programs passed |
+| Core tests, GCC 13.3 and Clang 18.1, warnings as errors | 93 of 93 passed with both |
+| Core tests, address and undefined-behaviour sanitizers | 93 of 93 passed, no findings |
+| Core tests, thread sanitizer | 93 of 93 passed. It first found a race while loading the piano, which was fixed |
+| Interface tests on a virtual display | 22 of 22 passed |
+| Clean build from the release zip | Done for 0.2.0, not repeated for 0.3.0 |
+| Piano | Every fifth key in tune at three sample rates; loudness rises without steps; neighbouring keys within 5 dB; pedals, resonance and loudness limits checked. The app plays it, using 287 MB of memory in all |
 | A real project file saved by 0.1 | Opens |
 | Application run with injected key and mouse events | Opened the demo, Humanize on, keyboard opened, played, STOP in bar 2, CONTINUE from bar 3, MIDI devices opened |
 

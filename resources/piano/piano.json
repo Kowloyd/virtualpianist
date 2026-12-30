@@ -1,0 +1,1313 @@
+{
+ "format": "va-piano",
+ "version": 1,
+ "name": "Concert Grand (Yamaha C5)",
+ "credit": "Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0, shortened and converted to 16 bit",
+ "velocities": [
+  16,
+  40,
+  64,
+  96,
+  127
+ ],
+ "notes": [
+  {
+   "key": 21,
+   "layers": [
+    {
+     "file": "A0_02.flac",
+     "level": -26.55,
+     "target": -24.51,
+     "bright": -47.29,
+     "targetBright": -50.33
+    },
+    {
+     "file": "A0_05.flac",
+     "level": -21.95,
+     "target": -20.6,
+     "bright": -48.32,
+     "targetBright": -41.37
+    },
+    {
+     "file": "A0_08.flac",
+     "level": -19.38,
+     "target": -18.77,
+     "bright": -42.92,
+     "targetBright": -39.17
+    },
+    {
+     "file": "A0_12.flac",
+     "level": -16.85,
+     "target": -16.44,
+     "bright": -35.02,
+     "targetBright": -34.55
+    },
+    {
+     "file": "A0_16.flac",
+     "level": -13.24,
+     "target": -13.32,
+     "bright": -26.61,
+     "targetBright": -26.47
+    }
+   ]
+  },
+  {
+   "key": 24,
+   "layers": [
+    {
+     "file": "C1_02.flac",
+     "level": -23.95,
+     "target": -24.9,
+     "bright": -60.39,
+     "targetBright": -50.22
+    },
+    {
+     "file": "C1_05.flac",
+     "level": -20.51,
+     "target": -20.77,
+     "bright": -40.56,
+     "targetBright": -42.15
+    },
+    {
+     "file": "C1_08.flac",
+     "level": -19.15,
+     "target": -18.79,
+     "bright": -39.83,
+     "targetBright": -39.22
+    },
+    {
+     "file": "C1_12.flac",
+     "level": -16.88,
+     "target": -16.48,
+     "bright": -37.54,
+     "targetBright": -34.31
+    },
+    {
+     "file": "C1_16.flac",
+     "level": -13.59,
+     "target": -13.06,
+     "bright": -29.11,
+     "targetBright": -26.37
+    }
+   ]
+  },
+  {
+   "key": 27,
+   "layers": [
+    {
+     "file": "Ds1_02.flac",
+     "level": -23.35,
+     "target": -25.2,
+     "bright": -38.56,
+     "targetBright": -49.87
+    },
+    {
+     "file": "Ds1_05.flac",
+     "level": -20.26,
+     "target": -20.88,
+     "bright": -34.68,
+     "targetBright": -42.19
+    },
+    {
+     "file": "Ds1_08.flac",
+     "level": -18.13,
+     "target": -18.82,
+     "bright": -33.84,
+     "targetBright": -38.75
+    },
+    {
+     "file": "Ds1_12.flac",
+     "level": -15.79,
+     "target": -16.52,
+     "bright": -32.45,
+     "targetBright": -33.69
+    },
+    {
+     "file": "Ds1_16.flac",
+     "level": -12.26,
+     "target": -12.85,
+     "bright": -25.45,
+     "targetBright": -26.0
+    }
+   ]
+  },
+  {
+   "key": 30,
+   "layers": [
+    {
+     "file": "Fs1_02.flac",
+     "level": -25.89,
+     "target": -25.43,
+     "bright": -61.3,
+     "targetBright": -49.32
+    },
+    {
+     "file": "Fs1_05.flac",
+     "level": -20.32,
+     "target": -20.96,
+     "bright": -46.06,
+     "targetBright": -41.65
+    },
+    {
+     "file": "Fs1_08.flac",
+     "level": -18.37,
+     "target": -18.85,
+     "bright": -40.57,
+     "targetBright": -37.87
+    },
+    {
+     "file": "Fs1_12.flac",
+     "level": -16.66,
+     "target": -16.57,
+     "bright": -34.27,
+     "targetBright": -32.78
+    },
+    {
+     "file": "Fs1_16.flac",
+     "level": -13.08,
+     "target": -12.68,
+     "bright": -28.25,
+     "targetBright": -25.4
+    }
+   ]
+  },
+  {
+   "key": 33,
+   "layers": [
+    {
+     "file": "A1_02.flac",
+     "level": -26.21,
+     "target": -25.61,
+     "bright": -42.69,
+     "targetBright": -48.61
+    },
+    {
+     "file": "A1_05.flac",
+     "level": -20.98,
+     "target": -21.01,
+     "bright": -33.58,
+     "targetBright": -40.65
+    },
+    {
+     "file": "A1_08.flac",
+     "level": -19.2,
+     "target": -18.88,
+     "bright": -30.92,
+     "targetBright": -36.67
+    },
+    {
+     "file": "A1_12.flac",
+     "level": -16.59,
+     "target": -16.61,
+     "bright": -24.27,
+     "targetBright": -31.64
+    },
+    {
+     "file": "A1_16.flac",
+     "level": -13.31,
+     "target": -12.54,
+     "bright": -16.31,
+     "targetBright": -24.63
+    }
+   ]
+  },
+  {
+   "key": 36,
+   "layers": [
+    {
+     "file": "C2_02.flac",
+     "level": -25.4,
+     "target": -25.76,
+     "bright": -43.98,
+     "targetBright": -47.76
+    },
+    {
+     "file": "C2_05.flac",
+     "level": -20.73,
+     "target": -21.05,
+     "bright": -34.71,
+     "targetBright": -39.32
+    },
+    {
+     "file": "C2_08.flac",
+     "level": -18.87,
+     "target": -18.93,
+     "bright": -31.07,
+     "targetBright": -35.24
+    },
+    {
+     "file": "C2_12.flac",
+     "level": -16.21,
+     "target": -16.66,
+     "bright": -26.15,
+     "targetBright": -30.32
+    },
+    {
+     "file": "C2_16.flac",
+     "level": -11.9,
+     "target": -12.43,
+     "bright": -20.57,
+     "targetBright": -23.72
+    }
+   ]
+  },
+  {
+   "key": 39,
+   "layers": [
+    {
+     "file": "Ds2_02.flac",
+     "level": -24.34,
+     "target": -25.91,
+     "bright": -47.46,
+     "targetBright": -46.81
+    },
+    {
+     "file": "Ds2_05.flac",
+     "level": -19.6,
+     "target": -21.1,
+     "bright": -37.2,
+     "targetBright": -37.78
+    },
+    {
+     "file": "Ds2_08.flac",
+     "level": -17.93,
+     "target": -19.0,
+     "bright": -32.99,
+     "targetBright": -33.67
+    },
+    {
+     "file": "Ds2_12.flac",
+     "level": -16.1,
+     "target": -16.7,
+     "bright": -28.49,
+     "targetBright": -28.91
+    },
+    {
+     "file": "Ds2_16.flac",
+     "level": -11.57,
+     "target": -12.36,
+     "bright": -22.57,
+     "targetBright": -22.73
+    }
+   ]
+  },
+  {
+   "key": 42,
+   "layers": [
+    {
+     "file": "Fs2_02.flac",
+     "level": -24.83,
+     "target": -26.06,
+     "bright": -39.54,
+     "targetBright": -45.79
+    },
+    {
+     "file": "Fs2_05.flac",
+     "level": -20.0,
+     "target": -21.16,
+     "bright": -36.92,
+     "targetBright": -36.14
+    },
+    {
+     "file": "Fs2_08.flac",
+     "level": -17.3,
+     "target": -19.08,
+     "bright": -32.62,
+     "targetBright": -32.03
+    },
+    {
+     "file": "Fs2_12.flac",
+     "level": -15.39,
+     "target": -16.75,
+     "bright": -28.12,
+     "targetBright": -27.44
+    },
+    {
+     "file": "Fs2_16.flac",
+     "level": -10.88,
+     "target": -12.3,
+     "bright": -22.6,
+     "targetBright": -21.7
+    }
+   ]
+  },
+  {
+   "key": 45,
+   "layers": [
+    {
+     "file": "A2_02.flac",
+     "level": -26.74,
+     "target": -26.24,
+     "bright": -39.25,
+     "targetBright": -44.73
+    },
+    {
+     "file": "A2_05.flac",
+     "level": -22.65,
+     "target": -21.26,
+     "bright": -35.79,
+     "targetBright": -34.48
+    },
+    {
+     "file": "A2_08.flac",
+     "level": -20.86,
+     "target": -19.19,
+     "bright": -33.59,
+     "targetBright": -30.4
+    },
+    {
+     "file": "A2_12.flac",
+     "level": -17.92,
+     "target": -16.8,
+     "bright": -29.1,
+     "targetBright": -25.97
+    },
+    {
+     "file": "A2_16.flac",
+     "level": -12.45,
+     "target": -12.27,
+     "bright": -21.48,
+     "targetBright": -20.66
+    }
+   ]
+  },
+  {
+   "key": 48,
+   "layers": [
+    {
+     "file": "C3_02.flac",
+     "level": -26.26,
+     "target": -26.47,
+     "bright": -53.42,
+     "targetBright": -43.66
+    },
+    {
+     "file": "C3_05.flac",
+     "level": -21.76,
+     "target": -21.4,
+     "bright": -43.56,
+     "targetBright": -32.88
+    },
+    {
+     "file": "C3_08.flac",
+     "level": -19.14,
+     "target": -19.33,
+     "bright": -37.22,
+     "targetBright": -28.84
+    },
+    {
+     "file": "C3_12.flac",
+     "level": -16.94,
+     "target": -16.85,
+     "bright": -32.56,
+     "targetBright": -24.57
+    },
+    {
+     "file": "C3_16.flac",
+     "level": -12.43,
+     "target": -12.27,
+     "bright": -26.37,
+     "targetBright": -19.66
+    }
+   ]
+  },
+  {
+   "key": 51,
+   "layers": [
+    {
+     "file": "Ds3_02.flac",
+     "level": -26.05,
+     "target": -26.75,
+     "bright": -44.56,
+     "targetBright": -42.6
+    },
+    {
+     "file": "Ds3_05.flac",
+     "level": -20.59,
+     "target": -21.59,
+     "bright": -32.82,
+     "targetBright": -31.44
+    },
+    {
+     "file": "Ds3_08.flac",
+     "level": -19.27,
+     "target": -19.5,
+     "bright": -30.17,
+     "targetBright": -27.42
+    },
+    {
+     "file": "Ds3_12.flac",
+     "level": -17.32,
+     "target": -16.92,
+     "bright": -27.07,
+     "targetBright": -23.26
+    },
+    {
+     "file": "Ds3_16.flac",
+     "level": -12.57,
+     "target": -12.28,
+     "bright": -21.91,
+     "targetBright": -18.73
+    }
+   ]
+  },
+  {
+   "key": 54,
+   "layers": [
+    {
+     "file": "Fs3_02.flac",
+     "level": -29.13,
+     "target": -27.1,
+     "bright": -41.15,
+     "targetBright": -41.59
+    },
+    {
+     "file": "Fs3_05.flac",
+     "level": -24.25,
+     "target": -21.83,
+     "bright": -28.66,
+     "targetBright": -30.2
+    },
+    {
+     "file": "Fs3_08.flac",
+     "level": -21.01,
+     "target": -19.7,
+     "bright": -22.94,
+     "targetBright": -26.18
+    },
+    {
+     "file": "Fs3_12.flac",
+     "level": -18.54,
+     "target": -17.0,
+     "bright": -19.95,
+     "targetBright": -22.1
+    },
+    {
+     "file": "Fs3_16.flac",
+     "level": -12.86,
+     "target": -12.32,
+     "bright": -15.63,
+     "targetBright": -17.9
+    }
+   ]
+  },
+  {
+   "key": 57,
+   "layers": [
+    {
+     "file": "A3_02.flac",
+     "level": -33.47,
+     "target": -27.53,
+     "bright": -49.18,
+     "targetBright": -40.66
+    },
+    {
+     "file": "A3_05.flac",
+     "level": -25.69,
+     "target": -22.15,
+     "bright": -36.54,
+     "targetBright": -29.21
+    },
+    {
+     "file": "A3_08.flac",
+     "level": -22.97,
+     "target": -19.95,
+     "bright": -28.92,
+     "targetBright": -25.17
+    },
+    {
+     "file": "A3_12.flac",
+     "level": -18.89,
+     "target": -17.1,
+     "bright": -20.84,
+     "targetBright": -21.12
+    },
+    {
+     "file": "A3_16.flac",
+     "level": -14.22,
+     "target": -12.39,
+     "bright": -16.04,
+     "targetBright": -17.21
+    }
+   ]
+  },
+  {
+   "key": 60,
+   "layers": [
+    {
+     "file": "C4_02.flac",
+     "level": -26.1,
+     "target": -28.03,
+     "bright": -49.09,
+     "targetBright": -39.82
+    },
+    {
+     "file": "C4_05.flac",
+     "level": -21.14,
+     "target": -22.54,
+     "bright": -36.54,
+     "targetBright": -28.53
+    },
+    {
+     "file": "C4_08.flac",
+     "level": -18.97,
+     "target": -20.25,
+     "bright": -30.62,
+     "targetBright": -24.43
+    },
+    {
+     "file": "C4_12.flac",
+     "level": -14.61,
+     "target": -17.23,
+     "bright": -22.25,
+     "targetBright": -20.37
+    },
+    {
+     "file": "C4_16.flac",
+     "level": -12.65,
+     "target": -12.48,
+     "bright": -20.06,
+     "targetBright": -16.69
+    }
+   ]
+  },
+  {
+   "key": 63,
+   "layers": [
+    {
+     "file": "Ds4_02.flac",
+     "level": -29.26,
+     "target": -28.63,
+     "bright": -25.9,
+     "targetBright": -39.1
+    },
+    {
+     "file": "Ds4_05.flac",
+     "level": -24.09,
+     "target": -23.01,
+     "bright": -18.98,
+     "targetBright": -28.18
+    },
+    {
+     "file": "Ds4_08.flac",
+     "level": -21.28,
+     "target": -20.6,
+     "bright": -16.49,
+     "targetBright": -24.0
+    },
+    {
+     "file": "Ds4_12.flac",
+     "level": -18.95,
+     "target": -17.4,
+     "bright": -15.18,
+     "targetBright": -19.87
+    },
+    {
+     "file": "Ds4_16.flac",
+     "level": -14.11,
+     "target": -12.6,
+     "bright": -14.18,
+     "targetBright": -16.37
+    }
+   ]
+  },
+  {
+   "key": 66,
+   "layers": [
+    {
+     "file": "Fs4_02.flac",
+     "level": -31.2,
+     "target": -29.33,
+     "bright": -41.2,
+     "targetBright": -38.52
+    },
+    {
+     "file": "Fs4_05.flac",
+     "level": -24.67,
+     "target": -23.57,
+     "bright": -26.53,
+     "targetBright": -28.18
+    },
+    {
+     "file": "Fs4_08.flac",
+     "level": -21.39,
+     "target": -21.01,
+     "bright": -21.11,
+     "targetBright": -23.9
+    },
+    {
+     "file": "Fs4_12.flac",
+     "level": -17.99,
+     "target": -17.61,
+     "bright": -18.2,
+     "targetBright": -19.65
+    },
+    {
+     "file": "Fs4_16.flac",
+     "level": -11.82,
+     "target": -12.76,
+     "bright": -16.92,
+     "targetBright": -16.26
+    }
+   ]
+  },
+  {
+   "key": 69,
+   "layers": [
+    {
+     "file": "A4_02.flac",
+     "level": -29.17,
+     "target": -30.12,
+     "bright": -39.26,
+     "targetBright": -38.12
+    },
+    {
+     "file": "A4_05.flac",
+     "level": -22.94,
+     "target": -24.21,
+     "bright": -27.14,
+     "targetBright": -28.55
+    },
+    {
+     "file": "A4_08.flac",
+     "level": -20.38,
+     "target": -21.49,
+     "bright": -23.43,
+     "targetBright": -24.16
+    },
+    {
+     "file": "A4_12.flac",
+     "level": -17.0,
+     "target": -17.87,
+     "bright": -20.34,
+     "targetBright": -19.74
+    },
+    {
+     "file": "A4_16.flac",
+     "level": -12.39,
+     "target": -12.95,
+     "bright": -18.06,
+     "targetBright": -16.39
+    }
+   ]
+  },
+  {
+   "key": 72,
+   "layers": [
+    {
+     "file": "C5_02.flac",
+     "level": -28.9,
+     "target": -31.0,
+     "bright": -30.4,
+     "targetBright": -37.9
+    },
+    {
+     "file": "C5_05.flac",
+     "level": -22.59,
+     "target": -24.95,
+     "bright": -18.25,
+     "targetBright": -29.28
+    },
+    {
+     "file": "C5_08.flac",
+     "level": -21.16,
+     "target": -22.05,
+     "bright": -16.41,
+     "targetBright": -24.78
+    },
+    {
+     "file": "C5_12.flac",
+     "level": -17.05,
+     "target": -18.2,
+     "bright": -13.2,
+     "targetBright": -20.16
+    },
+    {
+     "file": "C5_16.flac",
+     "level": -12.15,
+     "target": -13.19,
+     "bright": -9.33,
+     "targetBright": -16.79
+    }
+   ]
+  },
+  {
+   "key": 75,
+   "layers": [
+    {
+     "file": "Ds5_02.flac",
+     "level": -29.0,
+     "target": -31.99,
+     "bright": -33.25,
+     "targetBright": -37.9
+    },
+    {
+     "file": "Ds5_05.flac",
+     "level": -25.01,
+     "target": -25.79,
+     "bright": -25.55,
+     "targetBright": -30.36
+    },
+    {
+     "file": "Ds5_08.flac",
+     "level": -22.86,
+     "target": -22.68,
+     "bright": -22.41,
+     "targetBright": -25.78
+    },
+    {
+     "file": "Ds5_12.flac",
+     "level": -18.73,
+     "target": -18.59,
+     "bright": -18.45,
+     "targetBright": -20.92
+    },
+    {
+     "file": "Ds5_16.flac",
+     "level": -12.04,
+     "target": -13.48,
+     "bright": -14.73,
+     "targetBright": -17.47
+    }
+   ]
+  },
+  {
+   "key": 78,
+   "layers": [
+    {
+     "file": "Fs5_02.flac",
+     "level": -29.02,
+     "target": -33.06,
+     "bright": -40.21,
+     "targetBright": -38.12
+    },
+    {
+     "file": "Fs5_05.flac",
+     "level": -23.35,
+     "target": -26.72,
+     "bright": -34.44,
+     "targetBright": -31.77
+    },
+    {
+     "file": "Fs5_08.flac",
+     "level": -20.78,
+     "target": -23.4,
+     "bright": -31.88,
+     "targetBright": -27.17
+    },
+    {
+     "file": "Fs5_12.flac",
+     "level": -17.12,
+     "target": -19.08,
+     "bright": -28.38,
+     "targetBright": -22.05
+    },
+    {
+     "file": "Fs5_16.flac",
+     "level": -11.35,
+     "target": -13.84,
+     "bright": -23.18,
+     "targetBright": -18.46
+    }
+   ]
+  },
+  {
+   "key": 81,
+   "layers": [
+    {
+     "file": "A5_02.flac",
+     "level": -38.1,
+     "target": -34.23,
+     "bright": -40.94,
+     "targetBright": -38.6
+    },
+    {
+     "file": "A5_05.flac",
+     "level": -29.49,
+     "target": -27.76,
+     "bright": -37.43,
+     "targetBright": -33.49
+    },
+    {
+     "file": "A5_08.flac",
+     "level": -25.28,
+     "target": -24.21,
+     "bright": -31.9,
+     "targetBright": -28.92
+    },
+    {
+     "file": "A5_12.flac",
+     "level": -21.74,
+     "target": -19.66,
+     "bright": -26.58,
+     "targetBright": -23.56
+    },
+    {
+     "file": "A5_16.flac",
+     "level": -16.39,
+     "target": -14.25,
+     "bright": -20.63,
+     "targetBright": -19.75
+    }
+   ]
+  },
+  {
+   "key": 84,
+   "layers": [
+    {
+     "file": "C6_02.flac",
+     "level": -34.48,
+     "target": -35.48,
+     "bright": -35.75,
+     "targetBright": -39.34
+    },
+    {
+     "file": "C6_05.flac",
+     "level": -32.32,
+     "target": -28.88,
+     "bright": -35.89,
+     "targetBright": -35.46
+    },
+    {
+     "file": "C6_08.flac",
+     "level": -27.37,
+     "target": -25.13,
+     "bright": -31.84,
+     "targetBright": -31.04
+    },
+    {
+     "file": "C6_12.flac",
+     "level": -20.14,
+     "target": -20.35,
+     "bright": -22.9,
+     "targetBright": -25.45
+    },
+    {
+     "file": "C6_16.flac",
+     "level": -16.2,
+     "target": -14.75,
+     "bright": -19.71,
+     "targetBright": -21.38
+    }
+   ]
+  },
+  {
+   "key": 87,
+   "layers": [
+    {
+     "file": "Ds6_02.flac",
+     "level": -37.55,
+     "target": -36.8,
+     "bright": -35.82,
+     "targetBright": -40.37
+    },
+    {
+     "file": "Ds6_05.flac",
+     "level": -26.18,
+     "target": -30.11,
+     "bright": -32.16,
+     "targetBright": -37.64
+    },
+    {
+     "file": "Ds6_08.flac",
+     "level": -22.5,
+     "target": -26.16,
+     "bright": -28.4,
+     "targetBright": -33.5
+    },
+    {
+     "file": "Ds6_12.flac",
+     "level": -19.67,
+     "target": -21.17,
+     "bright": -24.59,
+     "targetBright": -27.72
+    },
+    {
+     "file": "Ds6_16.flac",
+     "level": -14.41,
+     "target": -15.33,
+     "bright": -18.32,
+     "targetBright": -23.34
+    }
+   ]
+  },
+  {
+   "key": 90,
+   "layers": [
+    {
+     "file": "Fs6_02.flac",
+     "level": -37.64,
+     "target": -38.19,
+     "bright": -46.41,
+     "targetBright": -41.7
+    },
+    {
+     "file": "Fs6_05.flac",
+     "level": -31.63,
+     "target": -31.42,
+     "bright": -45.39,
+     "targetBright": -39.96
+    },
+    {
+     "file": "Fs6_08.flac",
+     "level": -28.05,
+     "target": -27.31,
+     "bright": -41.51,
+     "targetBright": -36.29
+    },
+    {
+     "file": "Fs6_12.flac",
+     "level": -23.0,
+     "target": -22.13,
+     "bright": -32.98,
+     "targetBright": -30.38
+    },
+    {
+     "file": "Fs6_16.flac",
+     "level": -17.75,
+     "target": -16.01,
+     "bright": -27.12,
+     "targetBright": -25.65
+    }
+   ]
+  },
+  {
+   "key": 93,
+   "layers": [
+    {
+     "file": "A6_02.flac",
+     "level": -37.29,
+     "target": -39.63,
+     "bright": -47.84,
+     "targetBright": -43.34
+    },
+    {
+     "file": "A6_05.flac",
+     "level": -31.35,
+     "target": -32.83,
+     "bright": -42.46,
+     "targetBright": -42.35
+    },
+    {
+     "file": "A6_08.flac",
+     "level": -28.6,
+     "target": -28.59,
+     "bright": -39.05,
+     "targetBright": -39.37
+    },
+    {
+     "file": "A6_12.flac",
+     "level": -22.44,
+     "target": -23.25,
+     "bright": -33.1,
+     "targetBright": -33.42
+    },
+    {
+     "file": "A6_16.flac",
+     "level": -15.67,
+     "target": -16.79,
+     "bright": -30.03,
+     "targetBright": -28.31
+    }
+   ]
+  },
+  {
+   "key": 96,
+   "layers": [
+    {
+     "file": "C7_02.flac",
+     "level": -45.36,
+     "target": -41.11,
+     "bright": -51.82,
+     "targetBright": -45.32
+    },
+    {
+     "file": "C7_05.flac",
+     "level": -35.55,
+     "target": -34.32,
+     "bright": -55.21,
+     "targetBright": -44.73
+    },
+    {
+     "file": "C7_08.flac",
+     "level": -29.81,
+     "target": -30.0,
+     "bright": -51.93,
+     "targetBright": -42.71
+    },
+    {
+     "file": "C7_12.flac",
+     "level": -25.27,
+     "target": -24.54,
+     "bright": -46.73,
+     "targetBright": -36.84
+    },
+    {
+     "file": "C7_16.flac",
+     "level": -18.1,
+     "target": -17.7,
+     "bright": -39.97,
+     "targetBright": -31.33
+    }
+   ]
+  },
+  {
+   "key": 99,
+   "layers": [
+    {
+     "file": "Ds7_02.flac",
+     "level": -44.17,
+     "target": -42.62,
+     "bright": -46.75,
+     "targetBright": -47.64
+    },
+    {
+     "file": "Ds7_05.flac",
+     "level": -40.36,
+     "target": -35.89,
+     "bright": -45.4,
+     "targetBright": -46.99
+    },
+    {
+     "file": "Ds7_08.flac",
+     "level": -33.7,
+     "target": -31.56,
+     "bright": -45.43,
+     "targetBright": -46.26
+    },
+    {
+     "file": "Ds7_12.flac",
+     "level": -27.4,
+     "target": -26.03,
+     "bright": -36.04,
+     "targetBright": -40.63
+    },
+    {
+     "file": "Ds7_16.flac",
+     "level": -18.99,
+     "target": -18.74,
+     "bright": -31.42,
+     "targetBright": -34.7
+    }
+   ]
+  },
+  {
+   "key": 102,
+   "layers": [
+    {
+     "file": "Fs7_02.flac",
+     "level": -40.88,
+     "target": -44.13,
+     "bright": -45.63,
+     "targetBright": -50.31
+    },
+    {
+     "file": "Fs7_05.flac",
+     "level": -36.27,
+     "target": -37.54,
+     "bright": -42.2,
+     "targetBright": -49.05
+    },
+    {
+     "file": "Fs7_08.flac",
+     "level": -33.37,
+     "target": -33.28,
+     "bright": -39.87,
+     "targetBright": -49.05
+    },
+    {
+     "file": "Fs7_12.flac",
+     "level": -27.68,
+     "target": -27.72,
+     "bright": -36.88,
+     "targetBright": -44.77
+    },
+    {
+     "file": "Fs7_16.flac",
+     "level": -20.18,
+     "target": -19.93,
+     "bright": -34.09,
+     "targetBright": -38.44
+    }
+   ]
+  },
+  {
+   "key": 105,
+   "layers": [
+    {
+     "file": "A7_02.flac",
+     "level": -51.27,
+     "target": -45.63,
+     "bright": -50.23,
+     "targetBright": -53.35
+    },
+    {
+     "file": "A7_05.flac",
+     "level": -40.8,
+     "target": -39.25,
+     "bright": -53.42,
+     "targetBright": -50.78
+    },
+    {
+     "file": "A7_08.flac",
+     "level": -36.97,
+     "target": -35.16,
+     "bright": -55.7,
+     "targetBright": -50.78
+    },
+    {
+     "file": "A7_12.flac",
+     "level": -29.99,
+     "target": -29.65,
+     "bright": -54.96,
+     "targetBright": -49.25
+    },
+    {
+     "file": "A7_16.flac",
+     "level": -20.26,
+     "target": -21.28,
+     "bright": -46.75,
+     "targetBright": -42.53
+    }
+   ]
+  },
+  {
+   "key": 108,
+   "layers": [
+    {
+     "file": "C8_02.flac",
+     "level": -42.99,
+     "target": -47.1,
+     "bright": -58.89,
+     "targetBright": -56.77
+    },
+    {
+     "file": "C8_05.flac",
+     "level": -38.55,
+     "target": -41.02,
+     "bright": -50.39,
+     "targetBright": -52.05
+    },
+    {
+     "file": "C8_08.flac",
+     "level": -34.92,
+     "target": -37.22,
+     "bright": -58.84,
+     "targetBright": -52.05
+    },
+    {
+     "file": "C8_12.flac",
+     "level": -30.85,
+     "target": -31.82,
+     "bright": -52.84,
+     "targetBright": -52.05
+    },
+    {
+     "file": "C8_16.flac",
+     "level": -23.13,
+     "target": -22.8,
+     "bright": -44.63,
+     "targetBright": -46.98
+    }
+   ]
+  }
+ ],
+ "releases": [
+  "release_01.flac",
+  "release_02.flac",
+  "release_03.flac",
+  "release_04.flac",
+  "release_05.flac",
+  "release_06.flac",
+  "release_07.flac",
+  "release_08.flac",
+  "release_09.flac",
+  "release_10.flac",
+  "release_11.flac",
+  "release_12.flac",
+  "release_13.flac",
+  "release_14.flac",
+  "release_15.flac",
+  "release_16.flac",
+  "release_17.flac",
+  "release_18.flac",
+  "release_19.flac",
+  "release_20.flac",
+  "release_21.flac",
+  "release_22.flac",
+  "release_23.flac",
+  "release_24.flac",
+  "release_25.flac",
+  "release_26.flac",
+  "release_27.flac",
+  "release_28.flac",
+  "release_29.flac",
+  "release_30.flac",
+  "release_31.flac",
+  "release_32.flac",
+  "release_33.flac",
+  "release_34.flac",
+  "release_35.flac",
+  "release_36.flac",
+  "release_37.flac",
+  "release_38.flac",
+  "release_39.flac",
+  "release_40.flac",
+  "release_41.flac",
+  "release_42.flac",
+  "release_43.flac",
+  "release_44.flac",
+  "release_45.flac",
+  "release_46.flac",
+  "release_47.flac",
+  "release_48.flac",
+  "release_49.flac",
+  "release_50.flac",
+  "release_51.flac",
+  "release_52.flac",
+  "release_53.flac",
+  "release_54.flac",
+  "release_55.flac",
+  "release_56.flac",
+  "release_57.flac",
+  "release_58.flac",
+  "release_59.flac",
+  "release_60.flac",
+  "release_61.flac",
+  "release_62.flac",
+  "release_63.flac",
+  "release_64.flac",
+  "release_65.flac",
+  "release_66.flac",
+  "release_67.flac",
+  "release_68.flac",
+  "release_69.flac",
+  "release_70.flac",
+  "release_71.flac",
+  "release_72.flac",
+  "release_73.flac",
+  "release_74.flac",
+  "release_75.flac",
+  "release_76.flac",
+  "release_77.flac",
+  "release_78.flac",
+  "release_79.flac",
+  "release_80.flac",
+  "release_81.flac",
+  "release_82.flac",
+  "release_83.flac",
+  "release_84.flac",
+  "release_85.flac",
+  "release_86.flac",
+  "release_87.flac",
+  "release_88.flac"
+ ],
+ "pedalDown": [
+  "pedalD1.flac",
+  "pedalD2.flac"
+ ],
+ "pedalUp": [
+  "pedalU1.flac",
+  "pedalU2.flac"
+ ]
+}

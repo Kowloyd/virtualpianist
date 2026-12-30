@@ -257,6 +257,8 @@ void PlaybackEngine::process(const AudioBlock& block, std::int64_t nowNs) noexce
         for (int c = 0; c < block.numChannels; ++c) {
             float& s = block.channel(c)[i];
             s *= gain_;
+            // Up to 0.8 the signal is untouched. Above that it bends instead of clipping hard.
+            if (const float size = std::abs(s); size > 0.8f) s = std::copysign(0.8f + 0.2f * std::tanh((size - 0.8f) * 5.0f), s);
             peak = std::max(peak, std::abs(s));
         }
     }

@@ -10,6 +10,9 @@
 | 12 | External MIDI needs a running audio device, because the audio callback is the clock | No playback to a piano on a computer without audio output | Timer fallback, milestone 4 |
 | 13 | The output thread wakes every millisecond even when idle | Slightly more battery use | Sleep when idle, before mobile |
 | 14 | Echo detection compares pitch and velocity for 60 ms | A coincidental identical key press on the same device is ignored | Per-device setting, milestone 4 |
+| 16 | The piano is held in memory, about 250 MB | Fine on a computer, too much for some phones | Streaming, before mobile |
+| 17 | Long notes fade out after 7 to 12 s; the real strings ring longer | Audible only on very long held notes | Loops or longer files with streaming |
+| 18 | No round robins: repeated notes at one velocity use the same recording | Fast repetitions can sound mechanical | Neighbouring recordings as alternates |
 | 15 | Live notes held on the internal sound are released if a played note with the same key ends | Rare | Separate voices for live and playback, with the piano engine |
 | 7 | Autosave runs on the message thread | Short pause on very large projects | Worker thread, phase 3 |
 | 8 | Automation lanes cannot be edited from the keyboard | Accessibility gap | Phase 3 |

@@ -14,6 +14,12 @@ juce::String JuceAudioDevice::open(const juce::XmlElement* savedState) {
     return error;
 }
 
+void JuceAudioDevice::whileStopped(const std::function<void()>& change) {
+    manager_.removeAudioCallback(this);
+    change();
+    manager_.addAudioCallback(this); // Prepares the engine again if a device is running.
+}
+
 void JuceAudioDevice::audioDeviceAboutToStart(juce::AudioIODevice* device) {
     const double rate = device->getCurrentSampleRate();
     session_.prepareAudio(rate, device->getCurrentBufferSizeSamples(), device->getOutputLatencyInSamples() / juce::jmax(1.0, rate));

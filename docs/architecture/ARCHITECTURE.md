@@ -177,15 +177,17 @@ style embedding (pianist) + character embedding (weighted mix) -> conditioning
 - Version 1 hosts in-process and autosaves before loading a new plug-in. Out-of-process hosting is a later option because it adds latency and complexity.
 - Editors open in their own windows, because their sizes and scaling are not under our control.
 
-## 8. Integrated piano (design)
+## 8. Integrated piano
 
-- A manifest per piano (JSON) lists samples by note, velocity layer, round robin, type (sustain, release, pedal noise) and microphone. The engine is shared; the pianos are data.
-- Streaming: the first 100 ms or so of each sample stays in memory and a disk thread fills lock-free ring buffers. A late buffer fades that voice out and is counted, so it never blocks.
-- Velocity crossfades between layers, combined with a level-dependent filter, so tone changes with touch.
-- Pedal is continuous from 0 to 127. Release time depends on damper height. Sympathetic resonance is a bank of tuned resonators driven by the undamped strings.
-- Sostenuto and una corda are per-voice states, not effects on the output.
-- Profiles differ in sample set or engine settings (hardness, resonance, damping), not only equalisation.
-- The `DiagnosticTone` in this repository is a test signal. It will not evolve into the piano.
+**Built** (`core/piano`): `PianoBank` loads a manifest and FLAC files in the background; `SampledPiano` plays them. The engine is shared and pianos are data.
+- 30 recorded keys, 5 layers. Between layers, loudness and brightness are shaped continuously, so there is no audible step. Measured loudness is evened out along the keyboard.
+- The pedal is continuous from 0 to 127 and changes how firmly the dampers touch. The highest keys have no dampers, as on a real piano.
+- Sostenuto holds the keys that were down. Una corda is softer and darker, by filtering; it was not recorded separately.
+- Resonance: two tuned resonators per key, driven by what is sounding, active only where strings are free.
+- Room: a network of eight delays.
+
+**Design:** streaming from disk, more pianos as optional downloads, round robins, temperaments, microphone positions.
+`DiagnosticTone` remains for tests, and as a fallback when the recordings are missing.
 
 ## 9. Automation data model
 

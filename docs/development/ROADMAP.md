@@ -4,7 +4,7 @@ One plan for all three briefs. Sizes are relative (S, M, L, XL), not calendar es
 
 | # | Milestone | Size | Exit test |
 |---|---|---|---|
-| 1 | **Done:** foundation (0.1) | M | CI on Windows, macOS and Linux (**written, not run**) |
+| 1 | **Done:** foundation (0.1) | M | CI on Windows (**passed**), macOS and Linux (**not run**) |
 | 2 | **Done in software:** MIDI devices, routing, monitor (0.2) | L | Hardware procedure passed on one real piano (**not done**) |
 | 3 | **Done:** transport, central screen, keyboard, rule-based Humanize (0.2) | L | A pianist uses STOP and CONTINUE in a real practice session |
 | 4 | First Clavinova session: hardware tests, measured latency, first device profile, MIDI clock, audio return | L | Tests 1 to 5 of brief 2 passed and recorded |

@@ -4,9 +4,10 @@ Run on 30 December 2026, Ubuntu 24.04 x64.
 
 | Check | Result |
 |---|---|
-| Core tests, GCC 13.3 and Clang 18.1, warnings as errors | 110 of 110 passed with both |
-| Core tests, address and undefined-behaviour sanitizers | 110 of 110 passed, no findings |
-| Core tests, thread sanitizer | 110 of 110 passed |
+| Core tests, GCC 13.3 and Clang 18.1, warnings as errors | 111 of 111 passed with both |
+| Core tests, address and undefined-behaviour sanitizers | 110 of 110 passed, no findings, before the Windows fix |
+| Core tests, thread sanitizer | 111 of 111 passed |
+| **Windows** (GitHub, Visual Studio, run 52822407269) | Compiled; core and interface tests passed. The first run compiled but failed one timing test, which exposed a coarse wait in the MIDI output thread; it was fixed. **Nobody has started the application on a Windows computer yet** |
 | Interface tests on a virtual display | 29 of 29 passed |
 | Clean build from the release zip | Done for 0.2.0, not repeated since |
 | Piano | Every fifth key in tune at three sample rates; loudness rises without steps; neighbouring keys within 5 dB; pedals, resonance and loudness limits checked. The app plays it, using 287 MB of memory in all |
@@ -27,7 +28,7 @@ Run on 30 December 2026, Ubuntu 24.04 x64.
 - Nobody has listened to it on speakers, and no MIDI instrument was connected.
 - The test machine has no MIDI system, so the JUCE MIDI adapter was compiled and started but has never carried a message.
 - Whether Humanize sounds musical is a question for pianists. The tests only show that it follows its rules.
-- Windows, macOS, iOS and Android have not been built.
+- macOS, iOS and Android have not been built.
 - The Linux build here had JUCE's Xrandr, Xinerama, Xcursor, Xrender and XInput support off, because their headers were missing.
 
 ## Repeat it

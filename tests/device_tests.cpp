@@ -1,4 +1,5 @@
 #include "TestSupport.h"
+#include "core/common/PreciseSleep.h"
 #include "core/app/Session.h"
 #include "core/audio/DiagnosticTone.h"
 #include "third_party/doctest/doctest.h"
@@ -94,9 +95,10 @@ struct Studio {
     void run(std::chrono::milliseconds time) {
         float* ch[] = {l.data(), r.data()};
         const auto start = std::chrono::steady_clock::now();
+        PreciseSleeper sleeper; // Stands in for the clock of a sound card.
         for (auto t = 0ms; t < time; t += 10ms) {
             session->engine().process({ch, 2, 0, 480});
-            std::this_thread::sleep_until(start + t + 10ms);
+            sleeper.sleepUntil(start + t + 10ms);
         }
     }
     void loadScore(Score s) { Project p; p.score = std::make_shared<const Score>(std::move(s)); session->store().replace(p, true); }
@@ -109,6 +111,15 @@ std::vector<Bytes> notes(const std::vector<Rack::Message>& ms) {
 void settle() { std::this_thread::sleep_for(20ms); }
 }
 
+TEST_CASE("A wait of one millisecond is not ten") {
+    PreciseSleeper sleeper;
+    const auto start = std::chrono::steady_clock::now();
+    for (int i = 0; i < 100; ++i) sleeper.sleepFor(1ms);
+    const auto each = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count() / 100;
+    MESSAGE("One millisecond takes " << each << " ms");
+    CHECK(each >= 0.95);
+    CHECK(each < 5.0);
+}
 TEST_CASE("Routing: a track plays on the external piano, on time, with channel and transposition") {
     Studio s({}, {kPiano});
     s.loadScore(scaleScore(8, 120)); // One note every 62.5 ms.

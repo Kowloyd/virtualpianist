@@ -26,7 +26,7 @@ endif()
 
 add_library(va_options INTERFACE)
 if(MSVC)
-    target_compile_options(va_options INTERFACE /W4 /permissive- /utf-8 $<$<BOOL:${VA_WARNINGS_AS_ERRORS}>:/WX>)
+    target_compile_options(va_options INTERFACE /W4 /wd4324 /permissive- /utf-8 $<$<BOOL:${VA_WARNINGS_AS_ERRORS}>:/WX>)
 else()
     target_compile_options(va_options INTERFACE -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wno-sign-conversion
         $<$<BOOL:${VA_WARNINGS_AS_ERRORS}>:-Werror>)
@@ -35,6 +35,7 @@ endif()
 # The shared core. It must never include JUCE or any platform header beyond the C++ library.
 add_library(va_core STATIC
     core/common/FileIO.cpp
+    core/common/PreciseSleep.cpp
     core/midi/Smf.cpp
     core/score/TempoMap.cpp
     core/score/Score.cpp

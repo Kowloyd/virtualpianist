@@ -5,6 +5,7 @@
 - Separate loudness for the pianist's left and right hand, also available as automation.
 - New main window with only the basic controls: transport, tempo, dynamics, Humanize. Score, piano roll, keyboard, parts, automation, MIDI devices, piano and audio are independent windows that remember their places.
 - The photograph of a grand piano is now the background; its strings light up while their keys sound.
+- Even timing on external pianos under Windows, whose ordinary timer is too coarse. Found by the first Windows build.
 - Project format 3. Older projects open; older versions cannot open projects from 0.4.
 
 ## 0.3.0 (30 December 2026)

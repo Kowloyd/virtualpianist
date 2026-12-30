@@ -1,4 +1,5 @@
 #include "core/devices/MidiOutputHub.h"
+#include "core/common/PreciseSleep.h"
 #include <algorithm>
 #include <chrono>
 
@@ -53,6 +54,7 @@ void MidiOutputHub::release(Slot& s, std::bitset<16 * 128>& held) {
 }
 
 void MidiOutputHub::run() {
+    PreciseSleeper sleeper;
     while (running_.load(std::memory_order_acquire)) {
         TimedMidi m;
         while (queue_.pop(m)) {
@@ -78,7 +80,7 @@ void MidiOutputHub::run() {
                 write(s, std::span(bytes).first(messageSize(e.status)), s.planHeld);
             }
         }
-        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        sleeper.sleepFor(std::chrono::milliseconds(1));
     }
 }
 

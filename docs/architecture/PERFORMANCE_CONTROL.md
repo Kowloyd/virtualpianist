@@ -31,6 +31,7 @@ Recording is not listed because there is no recorder yet.
 | Tempo number, -, +, Tap, Speed | All set `tempo.scale`. The score's own tempo changes stay in proportion |
 | Level | Overall loudness on an S-shaped scale. Louder notes stay louder; nothing piles up at the maximum |
 | Contrast | Widens or narrows differences around the piece's average loudness |
+| Left hand, Right hand | Loudness of one hand, 0 to 200%, on the same scale as Level. The hands are the tracks named so, the two tracks of a piano pair, or a division of a single track that follows what a hand can reach |
 | Volume | Output level of the app, not of external pianos |
 | Humanize, Amount, Character | The rule-based performer |
 
@@ -41,6 +42,23 @@ The screen says "Musical rules, not AI". The rules find the melody and phrases, 
 breathe between phrases, and broaden the last bar. Nothing is random: the same settings always give the same performance. The six characters are six sets
 of rule strengths. **Pedalling is not generated yet**; pedals in the file are kept and follow the rubato.
 
+## Signs written in the score
+| Sign | What the piano does |
+|---|---|
+| ppp to fff | Sets the loudness from there on. The differences between notes in the file are kept around it |
+| sf | Stresses that place only |
+| Crescendo, diminuendo | Moves evenly to the next dynamic, or by about a level and a half when none follows |
+| Staccato, staccatissimo, tenuto, accent, marcato | Changes length, loudness or both |
+| Slur | Joins the notes under it |
+| Fermata | Holds the place at half speed |
+| Tempo, rit., accel. | Changes the score's own tempo; the tempo control on the main window scales it |
+
+Order: signs, then Humanize, then holds, then the controls. The signs change nothing in the notes, so removing one restores the original.
+
+## Windows
+The main window has only transport, tempo, dynamics and Humanize. Everything else is an independent window, opened by the buttons at the bottom. Shortcuts such as Space
+work in all of them. Their places, and which were open, are remembered in `windows.xml` in the settings folder.
+
 ## Look
-Black lacquer, graphite and string silver, after a photograph of the inside of a grand piano. The header draws 88 strings; each lights up while its key sounds. Brass marks what the player touches or should press next. Felt
-red is used only for the play position, mute, and stopping everything. The artwork is drawn by the app; the photograph itself is not included.
+Black lacquer, graphite and string silver, over a photograph of the inside of a grand piano. The strings in the photograph light up while their keys sound. Brass marks what the
+player touches or should press next. Felt red is used only for the play position, mute, and stopping everything.

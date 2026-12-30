@@ -2,6 +2,10 @@
 
 | # | Issue | Effect | Planned fix |
 |---|---|---|---|
+| 19 | Every score edit engraves the whole piece again on the message thread | Could stutter on very long scores | Engrave only changed systems |
+| 20 | At most two voices on a staff; rests are written only for the first | Dense polyphony is simplified on paper. Playback is not affected | With MusicXML, which names the voices |
+| 21 | MIDI files have no written lengths, spelling or hands; the app works them out | Some notes may be written differently from the printed edition | MusicXML import; correction by hand |
+| 22 | Opening several windows without a window manager, as on the test machine, was tried; ordinary desktops were not | Focus and stacking may need adjusting | First Windows and macOS run |
 | 1 | Every edit recompiles the whole plan on the message thread | Could stutter the interface on very large scores | Compile on a worker, phase 3 |
 | 3 | Notes already sounding at the seek position are not restarted | A long note is missing after a jump | Option to chase notes, phase 3 |
 | 4 | Tempo automation on top of curves uses 1/32-note ramps | Timing matches fine numerical integration within 0.05% in the test | Acceptable; test guards it |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 (30 December 2026)
+- Score window: the music as notation, following playback. Dynamics (ppp to fff, sf), crescendo and diminuendo, staccato, staccatissimo, tenuto, accent, marcato, fermata, slurs, tempo, ritardando and accelerando can be written in, and the piano plays them. Undo works for all of them.
+- Separate loudness for the pianist's left and right hand, also available as automation.
+- New main window with only the basic controls: transport, tempo, dynamics, Humanize. Score, piano roll, keyboard, parts, automation, MIDI devices, piano and audio are independent windows that remember their places.
+- The photograph of a grand piano is now the background; its strings light up while their keys sound.
+- Project format 3. Older projects open; older versions cannot open projects from 0.4.
+
 ## 0.3.0 (30 December 2026)
 - A real piano: a recorded concert grand with five velocity layers, on all 88 keys, included with the application.
 - Dampers with half-pedalling, sostenuto and una corda; string resonance; key and pedal noises; room sound.

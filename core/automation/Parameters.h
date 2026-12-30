@@ -34,6 +34,8 @@ inline constexpr const char* kTempoScale = "tempo.scale";
 inline constexpr const char* kDynamicsLevel = "dynamics.level";
 inline constexpr const char* kDynamicsRange = "dynamics.range";
 inline constexpr const char* kHumanizeAmount = "humanize.amount";
+inline constexpr const char* kLeftHand = "dynamics.leftHand";
+inline constexpr const char* kRightHand = "dynamics.rightHand";
 } // namespace params
 
 } // namespace va

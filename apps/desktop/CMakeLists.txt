@@ -6,13 +6,17 @@ else()
     FetchContent_MakeAvailable(JUCE)
 endif()
 
+juce_add_binary_data(va_assets SOURCES ${CMAKE_SOURCE_DIR}/resources/images/grand_piano.jpg ${CMAKE_SOURCE_DIR}/resources/fonts/Bravura.otf)
+set_target_properties(va_assets PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 add_library(va_gui_sources INTERFACE)
 target_sources(va_gui_sources INTERFACE
     ${CMAKE_SOURCE_DIR}/gui/shared/Theme.cpp
     ${CMAKE_SOURCE_DIR}/gui/shared/Timeline.cpp
     ${CMAKE_SOURCE_DIR}/gui/shared/PianoRoll.cpp
     ${CMAKE_SOURCE_DIR}/gui/shared/AutomationEditor.cpp
-    ${CMAKE_SOURCE_DIR}/gui/shared/StringField.cpp
+    ${CMAKE_SOURCE_DIR}/gui/shared/PhotoBackdrop.cpp
+    ${CMAKE_SOURCE_DIR}/gui/shared/ScoreView.cpp
     ${CMAKE_SOURCE_DIR}/gui/shared/KeyboardView.cpp
     ${CMAKE_SOURCE_DIR}/gui/shared/PartsPanel.cpp
     ${CMAKE_SOURCE_DIR}/gui/shared/PianoPanel.cpp
@@ -23,7 +27,7 @@ target_sources(va_gui_sources INTERFACE
 
 function(va_configure_gui target)
     target_compile_definitions(${target} PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0 ${ARGN} VA_VERSION="${PROJECT_VERSION}")
-    target_link_libraries(${target} PRIVATE va_core va_gui_sources juce::juce_audio_utils
+    target_link_libraries(${target} PRIVATE va_core va_gui_sources va_assets juce::juce_audio_utils
         PUBLIC juce::juce_recommended_config_flags)
 endfunction()
 
@@ -43,7 +47,7 @@ add_custom_command(TARGET VirtualAccompanist POST_BUILD
 if(VA_BUILD_TESTS)
     juce_add_console_app(va_gui_tests PRODUCT_NAME "va_gui_tests")
     target_sources(va_gui_tests PRIVATE ${CMAKE_SOURCE_DIR}/tests/gui/gui_tests.cpp)
-    va_configure_gui(va_gui_tests JUCE_MODAL_LOOPS_PERMITTED=1 VA_PIANO_FOLDER="${CMAKE_SOURCE_DIR}/resources/piano")
+    va_configure_gui(va_gui_tests JUCE_MODAL_LOOPS_PERMITTED=1 VA_PIANO_FOLDER="${CMAKE_SOURCE_DIR}/resources/piano" VA_DEMO="${CMAKE_SOURCE_DIR}/resources/demo/evening_waltz.mid")
     # On Linux this test needs a display; use xvfb-run on a server.
     add_test(NAME va_gui_tests COMMAND va_gui_tests)
 endif()

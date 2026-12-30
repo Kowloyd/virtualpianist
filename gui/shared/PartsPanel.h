@@ -15,6 +15,7 @@ public:
     void refresh();
     std::function<void(std::set<TrackId>)> onHiddenChanged;
     std::function<void(const juce::String&)> onError;
+    void paint(juce::Graphics& g) override;
     void resized() override;
     [[nodiscard]] int idealHeight() const { return juce::jmin(5, static_cast<int>(rows_.size())) * kRow; }
 private:

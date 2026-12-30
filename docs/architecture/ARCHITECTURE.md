@@ -13,7 +13,7 @@ Parts marked **design** are decisions for later phases; no code pretends to impl
 | Core | C++20 library with no JUCE or platform code (**built**) | Reusable on every platform, testable without a window or audio device, and not tied to one framework's licence |
 | Framework | JUCE 9 for audio devices, MIDI devices, plug-in hosting and GUI | One dependency covers every target platform |
 | GUI | JUCE, not Qt | See 2.5. Reversible: views only call `Session` |
-| Notation | Verovio for engraving, our own model for editing | Verovio draws scores but is not an editor |
+| Notation | Our own model and our own engraver (**built**) | See 2.6 |
 | Interpretation | A list of per-note deviations that never changes the score (**built**) | Non-destructive, and lets rule-based and trained performers be swapped |
 | Playback | Compile the project to an immutable plan, then hand it to the audio thread (**built**) | No AI, file or curve evaluation work in the audio callback |
 | AI | PyTorch training, ONNX Runtime inference on a worker thread | No Python for end users |
@@ -59,8 +59,8 @@ means two event loops and two licences. Qt's LGPL terms are also awkward for clo
 ### 2.6 Notation
 Verovio is LGPL-3.0: usable in closed commercial products, but changes to it must be published, and users must be able to
 replace the library. On iOS that needs a legal opinion before release. Verovio also does not provide editing.
-**Decision:** our `Score` is the source of truth. We export it to MusicXML or MEI, let Verovio engrave it, and map
-its element IDs back to `NoteId`. If the iOS answer is no, the fallback is our own engraver limited to piano grand staff.
+**Decision:** our `Score` is the source of truth, and `core/notation` engraves it with the Bravura font (SIL OFL). Each symbol carries the id of its note or sign, so clicking and
+following need no mapping. This covers piano and single-staff parts, not full orchestral engraving. Verovio stays an option for printing.
 
 ### 2.7 Six pianos are a storage problem
 Estimate for one microphone position: 30 sampled notes x 8 velocities x 2 round robins x 15 s x 48 kHz stereo 24-bit

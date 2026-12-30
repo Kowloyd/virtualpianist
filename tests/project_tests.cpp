@@ -15,6 +15,10 @@ Project sample() {
     s.tracks[0].controls = {{10, 0xB0, 64, 90}};
     s.keys = {{0, -2, true}};
     s.markers = {{960, "B"}};
+    s.dynamics = {{0, 0, DynamicLevel::Pp}, {1920, 1, DynamicLevel::Sf}};
+    s.hairpins = {{0, 1920, 0, true}};
+    s.slurs = {{1, 4}};
+    s.tracks[0].notes[2].articulations = 9;
     s.tempo = TempoMap({{0, 72.5, true}, {960, 100.0 / 3.0, false}});
     p.score = std::make_shared<const Score>(s);
     p.automation.values[params::kDynamicsLevel] = 0.7;
@@ -68,14 +72,14 @@ TEST_CASE("Migrations run in sequence and must advance the version") {
     CHECK_FALSE(parseProject(text, 3, {bump(">2")}).ok());
     CHECK_FALSE(parseProject(text, 2, {[](const std::string& t) -> Result<std::string> { return t; }}).ok());
 }
-TEST_CASE("Projects from version 0.1.0 open and gain empty routing") {
-    auto j = nlohmann::json::parse(serialiseProject(sample()));
-    j["version"] = 1;
-    j.erase("routing");
-    const auto p = parseProject(j.dump());
-    REQUIRE(p.ok());
-    CHECK(p.value().routing.tracks.empty());
-    CHECK(p.value().score->noteCount() == 12);
+TEST_CASE("Projects saved by earlier releases open") {
+    for (const char* file : {"project_0.1.vaproj", "project_0.3.vaproj"}) {
+        const auto p = loadProject(std::filesystem::path(VA_TEST_DATA) / file);
+        REQUIRE_MESSAGE(p.ok(), file, ": ", (p.ok() ? "" : p.error()));
+        CHECK(p.value().score->noteCount() == 112);
+        CHECK(p.value().score->dynamics.empty());
+        CHECK(parseProject(serialiseProject(p.value())).value() == p.value());
+    }
 }
 TEST_CASE("Damaged project files are rejected without crashing") {
     const auto good = serialiseProject(sample());

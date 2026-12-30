@@ -54,12 +54,14 @@ int main(int argc, char** argv) {
             va::ui::PianoPanel panel(std::make_shared<va::PianoControls>(), "Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0, shortened and converted to 16 bit", {});
             screenshot(panel, shots, "piano.png");
         }
-        const auto press = [&](const char* text) { auto* b = find(ui, text); if (b == nullptr || !b->isEnabled()) return false; b->triggerClick(); wait(60); return true; };
+        const auto press = [&](const char* text) { auto* b = find(ui, text);
+            if (b == nullptr) for (juce::Component* c : {static_cast<juce::Component*>(&ui.parts()), static_cast<juce::Component*>(&ui.keyboard())}) if (b == nullptr) b = find(*c, text);
+            if (b == nullptr || !b->isEnabled()) return false; b->triggerClick(); wait(60); return true; };
         ui.session().prepareAudio(48000.0, 480);
         ui.openFile(juce::File(juce::String(midi.string())));
         check(notes() == 24, "opens a MIDI file");
 
-        press("Automation");
+        press("Automation"); press("Piano roll"); press("Score");
         check(press("PLAY"), "PLAY can be pressed");
         play(330); wait(60); // 3.3 s: inside bar 2.
         check(press("STOP"), "STOP can be pressed while playing");
@@ -81,7 +83,7 @@ int main(int argc, char** argv) {
         ui.session().playLive(0x90, 64, 100);
         wait(80);
         {
-            auto* keys = ui.findChildWithID("keyboard");
+            auto* keys = &ui.keyboard();
             const auto image = keys->createComponentSnapshot(keys->getLocalBounds());
             int brass = 0;
             for (int x = 0; x < image.getWidth(); x += 3) { const auto c = image.getPixelAt(x, image.getHeight() - 30); brass += c.getSaturation() > 0.4f && c.getHue() < 0.2f ? 1 : 0; }
@@ -92,7 +94,9 @@ int main(int argc, char** argv) {
         press("Mute");
         check(store.project().score->tracks[0].muted, "Mute in the parts panel mutes the part");
         store.undo();
+        check(ui.windowOpen("Parts") && ui.windowOpen("Keyboard"), "panels open in their own windows");
         press("Parts"); press("Keyboard");
+        check(!ui.windowOpen("Parts"), "the button closes the window again");
         wait(50);
         auto& roll = ui.pianoRoll();
         roll.selectAll();
@@ -134,17 +138,56 @@ int main(int argc, char** argv) {
                     if (image.getPixelAt(x, y).getBrightness() > 0.8f) { ++drawn; break; }
             check(drawn == columns, "the automation curve is drawn between its points");
         }
-        screenshot(ui, shots, "desktop.png");
-        for (const char* p : {"Keyboard", "Parts"}) ui.setPanel(p, true);
-        ui.setPanel("Automation", false);
+        
+        {
+            // The score window: select with the mouse, use the tools, delete a sign.
+            store.replace({}, true);
+            ui.openFile(juce::File(VA_DEMO));
+            auto& score = ui.score();
+            using Ref = va::notation::Ref;
+            const auto notesNow = [&] { return store.project().score; };
+            const auto first = notesNow()->tracks[0].notes[0].id, fourth = notesNow()->tracks[0].notes[3].id;
+            const auto clickAt = [&](const Ref& ref, int mods) {
+                const auto at = score.positionOf(ref);
+                auto* sheet = score.getComponentAt(score.getLocalPoint(nullptr, at));
+                if (sheet == nullptr) return false;
+                const auto local = sheet->getLocalPoint(nullptr, at);
+                drag(*sheet, local, local, mods);
+                return true;
+            };
+            clickAt({Ref::Kind::Note, first, 0}, juce::ModifierKeys::leftButtonModifier);
+            check(score.selection() == std::set<va::NoteId>{first}, "clicking a note in the score selects it");
+            check(roll.selection() == score.selection(), "the piano roll shows the same selection");
+            score.applyDynamic(va::DynamicLevel::Pp);
+            score.applyArticulation(va::Articulation::Staccato);
+            check(notesNow()->dynamics.size() == 1 && notesNow()->tracks[0].notes[0].articulations == 1, "dynamics and articulation are written into the score");
+            clickAt({Ref::Kind::Note, fourth, 0}, juce::ModifierKeys::leftButtonModifier | juce::ModifierKeys::shiftModifier);
+            score.applySlur(); score.applyHairpin(true); score.applyTempoChange(0.72);
+            check(notesNow()->slurs.size() == 1 && notesNow()->hairpins.size() == 1 && notesNow()->tempo.points().size() >= 3, "slur, hairpin and ritardando follow the selection");
+            clickAt({Ref::Kind::Dynamic, 0, notesNow()->dynamics[0].tick}, juce::ModifierKeys::leftButtonModifier);
+            score.keyPressed(juce::KeyPress(juce::KeyPress::deleteKey));
+            check(notesNow()->dynamics.empty(), "a sign can be clicked and deleted");
+            store.undo();
+            // A fuller example for the screenshot.
+            const auto pick = [&](std::initializer_list<int> which) { std::set<va::NoteId> s; for (const int i : which) s.insert(notesNow()->tracks[0].notes[static_cast<std::size_t>(i)].id); score.setSelection(s); };
+            pick({6}); score.applyDynamic(va::DynamicLevel::F);
+            pick({7, 8, 9}); score.applyArticulation(va::Articulation::Accent);
+            pick({12, 13, 14}); score.applyArticulation(va::Articulation::Tenuto);
+            pick({15}); score.applyArticulation(va::Articulation::Fermata);
+            pick({16}); score.applyTempo(116); score.applyDynamic(va::DynamicLevel::Mp);
+            pick({28, 29, 30, 31}); score.applyHairpin(false); score.applyTempoChange(0.7);
+            pick({20, 21});
+            wait(80);
+            screenshot(score, shots, "score.png");
+        }
+        screenshot(ui, shots, "main.png");
         // A piano that was used before and is not connected now.
         ui.session().midi().destinationFor({"demo", "Digital Piano"});
         ui.session().midi().hub().setPort(1, "Digital Piano", nullptr);
         va::ui::DevicePanel devices(ui.session());
         screenshot(devices, shots, "devices.png");
-        screenshot(ui, shots, "keyboard.png");
-        ui.setSize(700, 1000);
-        screenshot(ui, shots, "narrow.png");
+        screenshot(ui.keyboard(), shots, "keyboard.png");
+        screenshot(roll, shots, "roll.png");
     }
     std::printf("%s\n", failures == 0 ? "All interface checks passed" : "Interface checks FAILED");
     return failures == 0 ? 0 : 1;

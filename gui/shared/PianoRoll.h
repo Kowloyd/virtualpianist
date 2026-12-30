@@ -18,6 +18,7 @@ public:
     [[nodiscard]] const std::set<NoteId>& selection() const noexcept { return selection_; }
     /// Hides tracks from view; they still sound and cannot be selected.
     void setHiddenTracks(std::set<TrackId> hidden) { hidden_ = std::move(hidden); setSelection({}); repaint(); }
+    void setSelection(std::set<NoteId> s);
     void selectAll();
     void deleteSelection();
     void transposeSelection(int semitones);
@@ -43,7 +44,6 @@ private:
     void seekTo(float x);
     void clampRows();
     void centreOnNotes();
-    void setSelection(std::set<NoteId> s);
     void editSelection(const juce::String& label, const std::function<void(Note&)>& change);
     Session& session_;
     Timeline& timeline_;

@@ -44,7 +44,7 @@ Theme::Theme() {
 void Theme::drawButtonBackground(juce::Graphics& g, juce::Button& b, const juce::Colour&, bool over, bool down) {
     const auto area = b.getLocalBounds().toFloat().reduced(0.5f);
     const bool on = b.getToggleState();
-    const float alpha = b.isEnabled() ? 1.0f : 0.4f;
+    const float alpha = b.isEnabled() ? 1.0f : 0.72f; // The words fade more than the surface.
     const auto custom = b.findColour(juce::TextButton::buttonColourId);
     auto fill = on ? b.findColour(juce::TextButton::buttonOnColourId) : custom;
     if (on && fill == findColour(juce::TextButton::buttonOnColourId) && !b.isColourSpecified(juce::TextButton::buttonOnColourId)) fill = colour::silver;

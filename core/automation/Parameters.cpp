@@ -21,6 +21,8 @@ ParameterRegistry ParameterRegistry::createDefault() {
     r.add({params::kTempoScale, "Tempo", "Tempo & Tempo Automation", "x", 0.25, 2.0, 1.0});
     r.add({params::kDynamicsLevel, "Dynamic level", "Dynamics & Expression", "x", 0.0, 2.0, 1.0});
     r.add({params::kDynamicsRange, "Dynamic range", "Dynamics & Expression", "x", 0.0, 2.0, 1.0});
+    r.add({params::kLeftHand, "Left hand", "Voicing & Balance", "x", 0.0, 2.0, 1.0});
+    r.add({params::kRightHand, "Right hand", "Voicing & Balance", "x", 0.0, 2.0, 1.0});
     r.add({params::kHumanizeAmount, "Humanize amount", "Humanize & Pianist Personality", "", 0.0, 1.0, 0.6});
     return r;
 }

@@ -1,7 +1,7 @@
 #pragma once
 /// \file KeyboardView.h  A playable piano keyboard that also shows what is sounding.
 #include "core/app/Session.h"
-#include "gui/shared/StringField.h"
+#include "gui/shared/PhotoBackdrop.h"
 #include <map>
 
 namespace va::ui {

@@ -1,5 +1,6 @@
 #include "core/projects/ProjectFile.h"
 #include "core/common/FileIO.h"
+#include "core/score/Markings.h"
 #include "third_party/nlohmann/json.hpp"
 #include <cmath>
 #include <set>
@@ -63,10 +64,16 @@ json scoreToJson(const Score& s) {
     for (const auto& p : s.keys) j["keys"].push_back({p.tick, p.fifths, p.minor});
     j["markers"] = json::array();
     for (const auto& p : s.markers) j["markers"].push_back({p.tick, utf8(p.text)});
+    j["dynamics"] = json::array();
+    for (const auto& d : s.dynamics) j["dynamics"].push_back({d.tick, d.track, dynamicName(d.level)});
+    j["hairpins"] = json::array();
+    for (const auto& h : s.hairpins) j["hairpins"].push_back({h.start, h.end, h.track, h.crescendo});
+    j["slurs"] = json::array();
+    for (const auto& x : s.slurs) j["slurs"].push_back({x.first, x.last});
     j["tracks"] = json::array();
     for (const auto& t : s.tracks) {
         json notes = json::array(), controls = json::array();
-        for (const auto& n : t.notes) notes.push_back({n.id, n.start, n.duration, n.pitch, n.velocity, n.releaseVelocity, n.channel});
+        for (const auto& n : t.notes) notes.push_back({n.id, n.start, n.duration, n.pitch, n.velocity, n.releaseVelocity, n.channel, n.articulations});
         for (const auto& c : t.controls) controls.push_back({c.tick, c.status, c.data1, c.data2});
         j["tracks"].push_back({{"id", t.id}, {"name", utf8(t.name)}, {"muted", t.muted}, {"solo", t.solo}, {"notes", std::move(notes)}, {"controls", std::move(controls)}});
     }
@@ -96,6 +103,24 @@ Score scoreFromJson(const json& j) {
         array(p, 2, "marker");
         s.markers.push_back({tick(p[0]), p[1].get<std::string>()});
     }
+    for (const auto& d : member(j, "dynamics")) {
+        array(d, 3, "dynamic");
+        const auto name = d[2].get<std::string>();
+        DynamicMark mark{tick(d[0]), static_cast<TrackId>(integer(d[1], 0, UINT32_MAX - 1, "track id")), DynamicLevel::Mf};
+        bool known = false;
+        for (int l = 0; l <= static_cast<int>(DynamicLevel::Sf); ++l) if (name == dynamicName(static_cast<DynamicLevel>(l))) { mark.level = static_cast<DynamicLevel>(l); known = true; }
+        if (!known) fail("unknown dynamic '" + name + "'");
+        s.dynamics.push_back(mark);
+    }
+    for (const auto& h : member(j, "hairpins")) {
+        array(h, 4, "hairpin");
+        s.hairpins.push_back({tick(h[0]), tick(h[1]), static_cast<TrackId>(integer(h[2], 0, UINT32_MAX - 1, "track id")), h[3].get<bool>()});
+        if (s.hairpins.back().end <= s.hairpins.back().start) fail("a hairpin has no length");
+    }
+    for (const auto& x : member(j, "slurs")) {
+        array(x, 2, "slur");
+        s.slurs.push_back({static_cast<NoteId>(integer(x[0], 1, UINT32_MAX - 1, "note id")), static_cast<NoteId>(integer(x[1], 1, UINT32_MAX - 1, "note id"))});
+    }
     std::set<NoteId> ids;
     NoteId highestNote = 0;
     TrackId highestTrack = 0;
@@ -106,7 +131,7 @@ Score scoreFromJson(const json& j) {
         t.muted = member(jt, "muted").get<bool>();
         t.solo = member(jt, "solo").get<bool>();
         for (const auto& n : member(jt, "notes")) {
-            array(n, 7, "note");
+            array(n, 8, "note");
             Note note;
             note.id = static_cast<NoteId>(integer(n[0], 1, UINT32_MAX - 1, "note id"));
             note.start = tick(n[1]);
@@ -115,6 +140,7 @@ Score scoreFromJson(const json& j) {
             note.velocity = byte(n[4], 127, "velocity");
             note.releaseVelocity = byte(n[5], 127, "release velocity");
             note.channel = byte(n[6], 15, "channel");
+            note.articulations = byte(n[7], 63, "articulation");
             if (!ids.insert(note.id).second) fail("two notes share the id " + std::to_string(note.id));
             highestNote = std::max(highestNote, note.id);
             t.notes.push_back(note);
@@ -209,6 +235,15 @@ const std::vector<ProjectMigration>& builtInMigrations() {
             j["transport"] = {{"continue", "nextBar"}, {"countInBars", 0}};
             j["performance"]["character"] = "emotional";
             for (auto& t : j.at("score").at("tracks")) t["solo"] = false;
+            return j.dump();
+        },
+        // 2 -> 3: dynamics, hairpins, slurs and articulations were added to the score.
+        [](const std::string& text) -> Result<std::string> {
+            auto j = json::parse(text);
+            j["version"] = 3;
+            auto& score = j.at("score");
+            for (const char* key : {"dynamics", "hairpins", "slurs"}) score[key] = json::array();
+            for (auto& t : score.at("tracks")) for (auto& n : t.at("notes")) n.push_back(0);
             return j.dump();
         }};
     return all;

@@ -8,6 +8,17 @@
 
 namespace va {
 
+/// Articulation signs, combined as bits in Note::articulations.
+enum class Articulation : std::uint8_t { Staccato = 1, Staccatissimo = 2, Tenuto = 4, Accent = 8, Marcato = 16, Fermata = 32 };
+
+enum class DynamicLevel { Ppp, Pp, P, Mp, Mf, F, Ff, Fff, Sf };
+
+/// A dynamic sign. Track 0 means every track.
+struct DynamicMark { Tick tick = 0; std::uint32_t track = 0; DynamicLevel level = DynamicLevel::Mf; bool operator==(const DynamicMark&) const = default; };
+struct Hairpin { Tick start = 0, end = 0; std::uint32_t track = 0; bool crescendo = true; bool operator==(const Hairpin&) const = default; };
+/// A legato slur over the notes of one hand or part.
+struct Slur { std::uint32_t first = 0, last = 0; bool operator==(const Slur&) const = default; };
+
 struct Note {
     NoteId id = 0;
     Tick start = 0;
@@ -16,6 +27,7 @@ struct Note {
     std::uint8_t velocity = 80;
     std::uint8_t releaseVelocity = 64;
     std::uint8_t channel = 0;
+    std::uint8_t articulations = 0;
     [[nodiscard]] Tick end() const noexcept { return start + duration; }
     bool operator==(const Note&) const = default;
 };
@@ -48,6 +60,9 @@ struct Score {
     MeterMap meter;
     std::vector<KeyPoint> keys;
     std::vector<Marker> markers;
+    std::vector<DynamicMark> dynamics;
+    std::vector<Hairpin> hairpins;
+    std::vector<Slur> slurs;
     std::vector<Track> tracks;
     NoteId nextNoteId = 1;
     TrackId nextTrackId = 1;
@@ -55,7 +70,7 @@ struct Score {
     [[nodiscard]] Tick length() const noexcept; ///< End of the last note or controller.
     [[nodiscard]] std::size_t noteCount() const noexcept;
     [[nodiscard]] const Note* findNote(NoteId id) const noexcept;
-    /// Restores the ordering guarantees after notes or controls were edited.
+    /// Restores the ordering guarantees after an edit, and drops slurs whose notes are gone.
     void sortEvents();
     bool operator==(const Score&) const = default;
 };

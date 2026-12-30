@@ -1,5 +1,7 @@
 #include "core/performance/RenderedPerformance.h"
 #include "core/performance/EffectiveTempo.h"
+#include "core/score/Hands.h"
+#include "core/score/Markings.h"
 #include "core/score/Phrases.h"
 #include <algorithm>
 #include <cmath>
@@ -30,7 +32,9 @@ RenderedPerformance renderPerformance(const Project& project, const ParameterReg
         const auto* p = registry.find(id);
         return p != nullptr ? project.automation.effectiveValue(*p, tick) : fallback;
     };
-    const auto performance = performer.perform({score, [&](Tick t) { return value(params::kHumanizeAmount, static_cast<double>(t), 0.0); }, project.character});
+    // First the markings the composer or the user wrote, then the interpretation, then the controls.
+    const auto marked = applyMarkings(score);
+    const auto performance = performer.perform({marked.score, [&](Tick t) { return value(params::kHumanizeAmount, static_cast<double>(t), 0.0); }, project.character});
 
     RenderedPerformance out;
     out.tempo = score.tempo;
@@ -42,21 +46,35 @@ RenderedPerformance renderPerformance(const Project& project, const ParameterReg
             for (const auto& r : performance.rubato) lane.points.push_back({r.tick, r.factor});
             out.tempo = buildEffectiveTempo(out.tempo, rubato, *scale);
         }
+        if (!marked.holds.empty()) {
+            AutomationState holds;
+            auto& lane = holds.getOrAddLane(scale->id);
+            lane.setPoint({0, 1.0, CurveShape::Step});
+            for (const auto& h : marked.holds) { lane.setPoint({h.start, 0.5, CurveShape::Step}); lane.setPoint({h.end, 1.0, CurveShape::Step}); }
+            out.tempo = buildEffectiveTempo(out.tempo, holds, *scale);
+        }
     }
     std::unordered_map<NoteId, const PerformedNote*> performed;
     performed.reserve(performance.notes.size());
     for (const auto& p : performance.notes) performed[p.id] = &p;
-    const double centre = dynamicCentre(score);
-    for (const auto& track : score.tracks)
-        for (const auto& n : track.notes) {
+    const double centre = dynamicCentre(marked.score);
+    const auto hands = findHands(score);
+    for (std::size_t ti = 0; ti < score.tracks.size(); ++ti) {
+        const auto& track = score.tracks[ti];
+        for (std::size_t ni = 0; ni < track.notes.size(); ++ni) {
+            const auto& n = track.notes[ni];
+            const Tick duration = marked.score.tracks[ti].notes[ni].duration;
             const auto it = performed.find(n.id);
             if (it == performed.end()) continue; // The interpretation leaves this note out.
             const auto& p = *it->second;
             const auto start = static_cast<double>(n.start);
             const double delay = std::max(0.0, p.delaySeconds), on = out.tempo.secondsAt(start) + delay;
-            const double off = std::max(on + 0.005, out.tempo.secondsAt(start + static_cast<double>(n.duration) * p.durationScale) + delay);
-            out.notes.push_back({&n, &track, on, off, mapDynamics(p.velocity, value(params::kDynamicsLevel, start, 1.0), value(params::kDynamicsRange, start, 1.0), centre)});
+            const double off = std::max(on + 0.005, out.tempo.secondsAt(start + static_cast<double>(duration) * p.durationScale) + delay);
+            const auto hand = hands.of(n.id);
+            const double balance = hand == Hand::Left ? value(params::kLeftHand, start, 1.0) : hand == Hand::Right ? value(params::kRightHand, start, 1.0) : 1.0;
+            out.notes.push_back({&n, &track, on, off, mapDynamics(p.velocity, value(params::kDynamicsLevel, start, 1.0) * balance, value(params::kDynamicsRange, start, 1.0), centre)});
         }
+    }
     return out;
 }
 

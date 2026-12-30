@@ -11,7 +11,7 @@ One plan for all three briefs. Sizes are relative (S, M, L, XL), not calendar es
 | 5 | MusicXML import and export, voices, staves, repeats | L | Reference files survive; CONTINUE works in a score with repeats |
 | 6 | **Done in software:** sampled grand piano with half-pedal and resonance (0.3) | XL | Judged by pianists; no dropouts at 128 samples on real hardware (**not done**) |
 | 7 | Parts, musicians, setup assistant, routing matrix | L | Trio, quartet and quintet proposed correctly; everything can be corrected |
-| 8 | Notation view | L | Follows playback; selection matches the piano roll |
+| 8 | **Done except printing and note entry:** notation view with dynamics, articulation and tempo (0.4) | L | Follows playback; selection matches the piano roll |
 | 9 | Following a live MIDI player | XL | Keeps its place through wrong notes, rubato and jumps |
 | 10 | Full automation, generated pedalling | L | Lanes stay attached to the music through edits |
 | 11 | VST3 and AU hosting | XL | A crashing plug-in never stops the app's scan |

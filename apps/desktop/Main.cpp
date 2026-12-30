@@ -10,7 +10,7 @@ public:
         content->onTitleChanged = [this](const juce::String& t) { setName(t + " - Virtual Accompanist"); };
         setContentOwned(content.release(), true);
         setResizable(true, true);
-        setResizeLimits(620, 640, 10000, 10000);
+        setResizeLimits(960, 600, 10000, 10000);
         centreWithSize(getWidth(), getHeight());
         setVisible(true);
     }

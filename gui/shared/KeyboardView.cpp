@@ -99,6 +99,7 @@ void KeyboardView::resized() {
 }
 
 void KeyboardView::paint(juce::Graphics& g) {
+    g.fillAll(colour::window);
     const auto pedal = juce::Rectangle<float>(static_cast<float>(getWidth()) - 76.0f, 3.0f, 76.0f, 21.0f);
     g.setColour(pedal_ ? colour::brass : colour::raised);
     g.fillRoundedRectangle(pedal, 4.0f);

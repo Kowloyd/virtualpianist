@@ -1,7 +1,9 @@
 #include "apps/desktop/MainComponent.h"
 #include "core/audio/DiagnosticTone.h"
+#include "core/score/Hands.h"
 #include "core/score/Phrases.h"
 #include "platform/juce/JuceMidiBackend.h"
+#include <BinaryData.h>
 
 namespace va::ui {
 namespace {
@@ -15,10 +17,13 @@ const auto kShift = juce::ModifierKeys::shiftModifier;
 MainComponent::MainComponent(Options options)
     : options_(std::move(options)),
       session_([] { return std::make_unique<DiagnosticTone>(); }, options_.openAudio ? platform::createJuceMidiBackend() : nullptr),
-      roll_(session_, timeline_), lane_(session_, timeline_), keyboard_(session_), parts_(session_) {
+      backdrop_(juce::ImageFileFormat::loadFrom(BinaryData::grand_piano_jpg, static_cast<std::size_t>(BinaryData::grand_piano_jpgSize))),
+      roll_(session_, timeline_), automation_(session_, timeline_), score_(session_, juce::Typeface::createSystemTypefaceFor(BinaryData::Bravura_otf, static_cast<std::size_t>(BinaryData::Bravura_otfSize))),
+      keyboard_(session_), parts_(session_) {
     juce::LookAndFeel::setDefaultLookAndFeel(&theme_); // Dialogs and menus are separate windows and use the default.
     setWantsKeyboardFocus(true);
-    addAndMakeVisible(strings_);
+    addAndMakeVisible(backdrop_);
+    addAndMakeVisible(layer_);
     setUpButton(open_, "Open", "Open a MIDI file or project (Ctrl/Cmd+O)", [this] { confirmDiscard([this] { chooseAndOpen(); }); });
     setUpButton(save_, "Save", "Save the project (Ctrl/Cmd+S)", [this] { save(false); });
     setUpButton(export_, "Export", "Export MIDI or audio", [this] { showExportMenu(); });
@@ -52,6 +57,8 @@ MainComponent::MainComponent(Options options)
     setUpParameter(tempo_, "Speed", params::kTempoScale);
     setUpParameter(dynamics_, "Level", params::kDynamicsLevel);
     setUpParameter(range_, "Contrast", params::kDynamicsRange);
+    setUpParameter(left_, "Left hand", params::kLeftHand);
+    setUpParameter(right_, "Right hand", params::kRightHand);
     setUpParameter(amount_, "Amount", params::kHumanizeAmount);
     amount_.slider.setSkewFactor(1.0);
 
@@ -66,7 +73,7 @@ MainComponent::MainComponent(Options options)
         session_.store().edit("Change volume", [v = volume_.slider.getValue()](Project& p) { p.masterGainDb = v; }, "volume");
     };
     volume_.slider.onDragEnd = [this] { session_.store().endMerge(); };
-    for (auto* c : {&tempo_, &dynamics_, &range_, &volume_, &amount_}) {
+    for (auto* c : {&tempo_, &dynamics_, &range_, &left_, &right_, &volume_, &amount_}) {
         c->label.setFont(font(14.0f));
         c->label.setColour(juce::Label::textColourId, colour::inkSoft);
         c->label.setBorderSize({});
@@ -90,36 +97,25 @@ MainComponent::MainComponent(Options options)
     };
     addAndMakeVisible(character_);
 
-    const auto panelButton = [this](juce::TextButton& b, const char* text, const char* tip, bool open) {
-        setUpButton(b, text, tip, [this] { resized(); repaint(); });
-        b.setClickingTogglesState(true);
-        b.setToggleState(open, juce::dontSendNotification);
-    };
-    panelButton(showKeyboard_, "Keyboard", "Show the piano keyboard", false);
-    panelButton(showRoll_, "Piano roll", "Show and edit the notes", true);
-    panelButton(showAutomation_, "Automation", "Draw tempo, dynamics and Humanize over time", false);
-    panelButton(showParts_, "Parts", "Mute, solo and choose the instrument of each part", false);
-
-    setUpButton(clearLane_, "Clear", "Remove all points from this lane", [this] { lane_.clearLane(); });
-    const auto& all = session_.parameters().all();
-    for (std::size_t i = 0; i < all.size(); ++i) parameter_.addItem(all[i].name, static_cast<int>(i) + 1);
-    parameter_.setSelectedId(1, juce::dontSendNotification);
-    parameter_.setTitle("Automation parameter");
-    parameter_.onChange = [this] { lane_.setParameter(session_.parameters().all()[static_cast<std::size_t>(parameter_.getSelectedId() - 1)].id); updateControls(); };
-    addAndMakeVisible(parameter_);
+    roll_.setSize(1080, 520);
+    keyboard_.setSize(1080, 200);
+    parts_.setSize(820, 220);
+    addTool("Score", "The notes, with dynamics, articulation and tempo", score_, 560, 380);
+    addTool("Piano roll", "Show and edit the notes on a time line", roll_, 480, 260);
+    addTool("Keyboard", "The piano keyboard, to play and to watch", keyboard_, 480, 130);
+    addTool("Parts", "Mute, solo and choose the instrument of each part", parts_, 640, 120);
+    addTool("Automation", "Draw tempo, dynamics and Humanize over time", automation_, 480, 220);
 
     status_.setFont(font(13.5f));
     status_.setMinimumHorizontalScale(1.0f);
-    for (juce::Component* c : {static_cast<juce::Component*>(&status_), static_cast<juce::Component*>(&roll_), static_cast<juce::Component*>(&lane_),
-                               static_cast<juce::Component*>(&keyboard_), static_cast<juce::Component*>(&parts_)}) addAndMakeVisible(c);
-    lane_.setTooltip("Click to add a point, drag to move it, double-click to remove it, right-click to choose the curve");
+    addAndMakeVisible(status_);
     roll_.onSeek = [this](Tick t) { session_.transport().setStart(t); };
-    roll_.onSelectionChanged = [this] {
-        const auto n = roll_.selection().size();
-        say(n == 0 ? juce::String() : juce::String(n) + (n == 1 ? " note" : " notes") + " selected. Delete removes, Up/Down transpose, Alt+Up/Down change velocity.");
-    };
+    score_.onSeek = [this](Tick t) { session_.transport().setStart(t); };
+    // The piano roll and the score show the same selection.
+    roll_.onSelectionChanged = [this] { score_.setSelection(roll_.selection()); };
+    score_.onSelectionChanged = [this] { roll_.setSelection(score_.selection()); };
     keyboard_.setComponentID("keyboard");
-    parts_.onHiddenChanged = [this](std::set<TrackId> hidden) { roll_.setHiddenTracks(std::move(hidden)); };
+    parts_.onHiddenChanged = [this](std::set<TrackId> hidden) { roll_.setHiddenTracks(hidden); score_.setHiddenTracks(std::move(hidden)); };
     parts_.onError = [this](const juce::String& e) { say(e, true); };
 
     subscription_ = session_.bus().subscribe<ProjectChanged>([this](const ProjectChanged& e) { projectChanged(e.replaced); });
@@ -130,7 +126,7 @@ MainComponent::MainComponent(Options options)
     });
     options_.settingsFolder.createDirectory();
     session_.setAutosave(toPath(options_.settingsFolder.getChildFile("recovery.vaproj")), std::chrono::seconds(20));
-    setSize(1240, 820);
+    setSize(1040, 660);
     projectChanged(true);
     restorePianoSettings();
     loadPiano();
@@ -146,11 +142,14 @@ MainComponent::MainComponent(Options options)
         if (error.isNotEmpty() || device_->manager().getCurrentAudioDevice() == nullptr)
             say("No audio output is available" + (error.isNotEmpty() ? ": " + error : juce::String(". Check Audio.")), true);
     }
+    restoreWindows();
     startTimerHz(30);
 }
 
 MainComponent::~MainComponent() {
     stopTimer();
+    saveWindows();
+    tools_.clear();
     background_.removeAllJobs(true, 20000);
     deviceListener_.reset();
     deviceWindow_.reset();
@@ -196,7 +195,8 @@ void MainComponent::projectChanged(bool replaced) {
     timeline_.setLength(static_cast<double>(p.score->length()));
     if (replaced) timeline_.scrollTo(0.0);
     roll_.projectChanged(replaced);
-    lane_.repaint();
+    score_.projectChanged(replaced);
+    automation_.refresh();
     parts_.refresh();
     updateControls();
     if (replaced) warnAboutDevices();
@@ -215,6 +215,10 @@ void MainComponent::updateControls() {
     show(tempo_, params::kTempoScale);
     show(dynamics_, params::kDynamicsLevel);
     show(range_, params::kDynamicsRange);
+    show(left_, params::kLeftHand);
+    show(right_, params::kRightHand);
+    const bool hands = findHands(*p.score).found();
+    for (auto* c : {&left_, &right_}) if (!hands) { c->slider.setEnabled(false); c->slider.setTooltip("No piano part was found in this score"); }
     show(amount_, params::kHumanizeAmount);
     for (juce::Component* c : {static_cast<juce::Component*>(&slower_), static_cast<juce::Component*>(&faster_), static_cast<juce::Component*>(&tap_), static_cast<juce::Component*>(&bpm_)})
         c->setEnabled(tempo_.slider.isEnabled());
@@ -228,8 +232,7 @@ void MainComponent::updateControls() {
     volume_.slider.setValue(p.masterGainDb, juce::dontSendNotification);
     undo_.setEnabled(store.canUndo());
     redo_.setEnabled(store.canRedo());
-    const auto* lane = p.automation.laneFor(lane_.parameterId());
-    clearLane_.setEnabled(lane != nullptr && !lane->points.empty());
+    automation_.refresh();
     export_.setEnabled(p.score->noteCount() > 0);
     play_.setEnabled(p.score->noteCount() > 0);
     if (onTitleChanged) {
@@ -273,11 +276,12 @@ void MainComponent::timerCallback() {
     auto& engine = session_.engine();
     const double tick = engine.positionTick();
     const bool playing = engine.playRequested();
-    roll_.setPlayhead(tick, playing);
-    lane_.setPlayhead(tick);
+    if (roll_.isShowing()) roll_.setPlayhead(tick, playing);
+    automation_.lane.setPlayhead(tick);
+    if (score_.isShowing()) score_.setPlayhead(tick, playing);
     const auto keys = currentKeys(tick);
-    strings_.update(keys);
-    if (keyboard_.isVisible()) {
+    backdrop_.update(keys);
+    if (keyboard_.isShowing()) {
         bool pedal = session_.livePedal();
         const auto& s = *session_.store().project().score;
         if (engine.isPlaying())
@@ -292,9 +296,9 @@ void MainComponent::timerCallback() {
     const auto before = position_;
     const auto stateBefore = state_;
     updateTransport();
-    if (before.tick != position_.tick || stateBefore != state_ || before.performanceBpm != position_.performanceBpm || before.totalBars != position_.totalBars) { repaint(positionArea_); repaint(progress_); repaint(tempoCard_); }
+    if (before.tick != position_.tick || stateBefore != state_ || before.performanceBpm != position_.performanceBpm || before.totalBars != position_.totalBars) { layer_.repaint(positionArea_); layer_.repaint(progress_); layer_.repaint(tempoCard_); }
     peak_ = juce::jmax(engine.takePeak(), peak_ * 0.86f);
-    repaint(meter_);
+    layer_.repaint(meter_);
     if (++ticks_ % 10 == 0) {
         session_.idle();
         if (playing && !session_.store().project().automation.lanes.empty() && !juce::Component::isMouseButtonDownAnywhere()) updateControls();
@@ -396,25 +400,78 @@ void MainComponent::showDevices() {
     deviceWindow_->toFront(true);
 }
 
-void MainComponent::setPanel(const juce::String& name, bool open) {
-    for (auto* b : {&showKeyboard_, &showRoll_, &showAutomation_, &showParts_}) if (b->getButtonText() == name) b->setToggleState(open, juce::dontSendNotification);
-    resized();
-    repaint();
+void MainComponent::addTool(const char* name, const char* tip, juce::Component& content, int minimumWidth, int minimumHeight) {
+    tools_.push_back(std::make_unique<Tool>());
+    auto& tool = *tools_.back();
+    tool.content = &content;
+    setUpButton(tool.button, name, tip, [this, n = juce::String(name)] { setWindow(n, !windowOpen(n)); });
+    tool.window = std::make_unique<ToolWindow>(name, content, minimumWidth, minimumHeight);
+    tool.window->onClose = [this, &tool] { tool.button.setToggleState(false, juce::dontSendNotification); keyboard_.releaseComputerKeys(); };
+    tool.window->onKey = [this](const juce::KeyPress& k) { return keyPressed(k); };
+    tool.window->onKeyState = [this] { return keyStateChanged(true); };
+}
+
+void MainComponent::setWindow(const juce::String& name, bool open) {
+    for (std::size_t i = 0; i < tools_.size(); ++i) {
+        auto& t = *tools_[i];
+        if (t.button.getButtonText() != name) continue;
+        if (!open) { t.window->closeButtonPressed(); return; }
+        if (!t.window->isOnDesktop() || !t.window->isVisible()) {
+            const auto place = windowPlaces_ != nullptr ? windowPlaces_->getStringAttribute(name.removeCharacters(" ")) : juce::String();
+            if (place.isEmpty() || !t.window->restoreWindowStateFromString(place)) {
+                const auto screen = juce::Desktop::getInstance().getDisplays().getPrimaryDisplay();
+                const auto area = screen != nullptr ? screen->userArea : juce::Rectangle<int>(0, 0, 1280, 800);
+                const int w = juce::jmin(t.content->getWidth(), area.getWidth() - 40), h = juce::jmin(t.content->getHeight(), area.getHeight() - 60);
+                const int step = 36 * static_cast<int>(i);
+                t.window->setBounds(juce::Rectangle<int>(w, h).withCentre(area.getCentre()).translated(step, step).constrainedWithin(area.reduced(10, 30)));
+            }
+        }
+        t.window->open();
+        t.button.setToggleState(true, juce::dontSendNotification);
+        if (t.content->getWantsKeyboardFocus()) t.content->grabKeyboardFocus();
+    }
+}
+
+bool MainComponent::windowOpen(const juce::String& name) const {
+    for (const auto& t : tools_) if (t->button.getButtonText() == name) return t->window->isVisible();
+    return false;
+}
+
+void MainComponent::saveWindows() const {
+    juce::XmlElement x("WINDOWS");
+    juce::StringArray open;
+    for (const auto& t : tools_) {
+        const auto key = t->button.getButtonText().removeCharacters(" ");
+        // A window that was never shown has no place worth keeping.
+        if (t->window->isVisible()) open.add(key);
+        if (t->window->isVisible() || t->window->getX() != 0) x.setAttribute(key, t->window->getWindowStateAsString());
+    }
+    x.setAttribute("open", open.joinIntoString(","));
+    x.writeTo(options_.settingsFolder.getChildFile("windows.xml"));
+}
+
+void MainComponent::restoreWindows() {
+    windowPlaces_ = juce::parseXML(options_.settingsFolder.getChildFile("windows.xml"));
+    if (windowPlaces_ == nullptr) return;
+    const auto open = juce::StringArray::fromTokens(windowPlaces_->getStringAttribute("open"), ",", {});
+    for (const auto& t : tools_) if (open.contains(t->button.getButtonText().removeCharacters(" "))) setWindow(t->button.getButtonText(), true);
 }
 
 void MainComponent::drawCard(juce::Graphics& g, juce::Rectangle<int> area, const juce::String& title) const {
     const auto r = area.toFloat();
-    g.setGradientFill(juce::ColourGradient::vertical(colour::panel.brighter(0.05f), r.getY(), colour::panel.darker(0.25f), r.getBottom()));
+    g.setColour(juce::Colour(0xff0b0c0e).withAlpha(0.80f));
     g.fillRoundedRectangle(r, 8.0f);
-    g.setColour(colour::line);
+    g.setColour(colour::silver.withAlpha(0.22f));
     g.drawRoundedRectangle(r.reduced(0.5f), 8.0f, 1.0f);
     g.setColour(colour::ink);
     g.setFont(font(16.0f, true));
     g.drawText(title, area.reduced(14, 10).removeFromTop(22), juce::Justification::centredLeft);
 }
 
-void MainComponent::paint(juce::Graphics& g) {
-    g.fillAll(colour::window);
+/// Everything here lies on the photograph, which is a child component, so it is drawn by a layer above it.
+void MainComponent::Layer::paint(juce::Graphics& g) { owner.paintLayer(g); }
+
+void MainComponent::paintLayer(juce::Graphics& g) {
     drawCard(g, tempoCard_, "Tempo");
     drawCard(g, dynamicsCard_, "Dynamics");
     drawCard(g, humanizeCard_, "Humanize");
@@ -427,33 +484,33 @@ void MainComponent::paint(juce::Graphics& g) {
     const float db = juce::Decibels::gainToDecibels(peak_, -60.0f);
     g.setColour(peak_ >= 1.0f ? colour::felt : colour::silver);
     g.fillRoundedRectangle(meter_.toFloat().withWidth(static_cast<float>(meter_.getWidth()) * juce::jlimit(0.0f, 1.0f, (db + 60.0f) / 60.0f)), 2.0f);
-}
 
-void MainComponent::paintOverChildren(juce::Graphics& g) {
-    // Drawn over the string artwork, which is a child component.
-    auto a = positionArea_;
+    // Position, on a dark plate so that it reads clearly over the picture.
+    g.setColour(juce::Colour(0xff0b0c0e).withAlpha(0.66f));
+    g.fillRoundedRectangle(positionArea_.toFloat(), 8.0f);
+    auto a = positionArea_.reduced(16, 10);
     const char* state = state_ == Transport::State::Playing ? "Playing" : state_ == Transport::State::CountIn ? "Count-in" : state_ == Transport::State::WaitingForContinue ? "Stopped, ready to continue" : "Stopped";
     g.setColour(state_ == Transport::State::WaitingForContinue || state_ == Transport::State::CountIn ? colour::brass : colour::inkSoft);
     g.setFont(font(14.0f));
     g.drawText(juce::String(state) + (position_.section.empty() ? juce::String() : "   " + juce::String::fromUTF8(position_.section.c_str())), a.removeFromTop(20), juce::Justification::centredLeft);
     g.setColour(colour::ink);
-    const auto big = font(54.0f, true);
+    const auto big = font(64.0f, true);
     const juce::String bar(position_.bar);
     const int w = juce::GlyphArrangement::getStringWidthInt(big, bar) + 6;
     g.setFont(big);
-    auto line = a.removeFromTop(52);
-    g.drawText(bar, line.removeFromLeft(w), juce::Justification::centredLeft);
-    // One mark per beat, filled up to the current one.
-    const int beats = juce::jmin(position_.beatsInBar, 12);
-    auto marks = line.removeFromTop(30).withTrimmedLeft(8).toFloat();
+    auto row = a.removeFromTop(62);
+    g.drawText(bar, row.removeFromLeft(w), juce::Justification::centredLeft);
+    const int beats = juce::jmin(position_.beatsInBar, 12); // One mark per beat, filled up to the current one.
+    auto marks = row.removeFromTop(34).withTrimmedLeft(10).toFloat();
     for (int b = 1; b <= beats; ++b) {
-        const auto dot = marks.removeFromLeft(15.0f).withSizeKeepingCentre(b == position_.beat ? 11.0f : 7.0f, b == position_.beat ? 11.0f : 7.0f);
-        g.setColour(b == position_.beat ? colour::ink : colour::inkSoft.withAlpha(b < position_.beat ? 0.9f : 0.35f));
+        const bool now = b == position_.beat;
+        const auto dot = marks.removeFromLeft(17.0f).withSizeKeepingCentre(now ? 13.0f : 8.0f, now ? 13.0f : 8.0f);
+        g.setColour(now ? colour::ink : colour::inkSoft.withAlpha(b < position_.beat ? 0.9f : 0.4f));
         g.fillEllipse(dot);
     }
     g.setColour(colour::inkSoft);
     g.setFont(font(14.0f));
-    g.drawText("of " + juce::String(position_.totalBars) + " bars, beat " + juce::String(position_.beat), line.withTrimmedLeft(8), juce::Justification::centredLeft);
+    g.drawText("of " + juce::String(position_.totalBars) + " bars, beat " + juce::String(position_.beat), row.withTrimmedLeft(10), juce::Justification::centredLeft);
     g.setColour(colour::line);
     g.fillRect(progress_);
     g.setColour(colour::silver);
@@ -461,95 +518,72 @@ void MainComponent::paintOverChildren(juce::Graphics& g) {
 }
 
 void MainComponent::resized() {
-    const bool narrow = getWidth() < 940;
     constexpr int kGap = 6;
-    auto area = getLocalBounds();
+    backdrop_.setBounds(getLocalBounds());
+    layer_.setBounds(getLocalBounds());
+    auto area = getLocalBounds().reduced(16, 12);
 
-    // Header: artwork behind files, transport and position.
-    header_ = area.removeFromTop(narrow ? 226 : 162);
-    strings_.setBounds(header_);
-    auto head = header_.reduced(14, 10);
-    progress_ = header_.withTop(header_.getBottom() - 3);
-    auto files = head.removeFromTop(32);
+    auto files = area.removeFromTop(32);
     for (auto* b : {&open_, &save_, &export_}) { b->setBounds(files.removeFromLeft(68)); files.removeFromLeft(kGap); }
     files.removeFromLeft(kGap);
     for (auto* b : {&undo_, &redo_}) { b->setBounds(files.removeFromLeft(60)); files.removeFromLeft(kGap); }
-    panic_.setBounds(files.removeFromRight(narrow ? 96 : 104)); files.removeFromRight(kGap);
-    piano_.setBounds(files.removeFromRight(62)); files.removeFromRight(kGap);
-    audio_.setBounds(files.removeFromRight(62)); files.removeFromRight(kGap);
-    devices_.setBounds(files.removeFromRight(narrow ? 88 : 110));
-    head.removeFromTop(14);
-    auto transport = head.removeFromTop(76);
-    const auto placeButtons = [&](juce::Rectangle<int> row) {
-        const int unit = narrow ? juce::jmin(150, (row.getWidth() - 130) / 3) : 116;
-        rewind_.setBounds(row.removeFromLeft(58).withSizeKeepingCentre(58, 40)); row.removeFromLeft(kGap + 2);
-        play_.setBounds(row.removeFromLeft(unit)); row.removeFromLeft(kGap);
-        stop_.setBounds(row.removeFromLeft(unit)); row.removeFromLeft(kGap);
-        continue_.setBounds(row.removeFromLeft(unit + (narrow ? 0 : 34))); row.removeFromLeft(kGap);
-        continueMenu_.setBounds(row.removeFromLeft(36).withSizeKeepingCentre(36, 40));
-        return row;
-    };
-    if (narrow) { positionArea_ = transport; placeButtons(head.removeFromBottom(62)); }
-    else { auto rest = placeButtons(transport.withSizeKeepingCentre(transport.getWidth(), 66)); positionArea_ = rest.withTrimmedLeft(26); }
+    panic_.setBounds(files.removeFromRight(104));
 
-    area.reduce(14, 10);
+    status_.setBounds(area.removeFromBottom(22));
+    area.removeFromBottom(6);
+    // The other windows.
+    auto windows = area.removeFromBottom(38);
+    const int count = static_cast<int>(tools_.size()) + 3, each = (windows.getWidth() - kGap * (count - 1)) / count;
+    const auto place = [&](juce::Component& c) { c.setBounds(windows.removeFromLeft(each)); windows.removeFromLeft(kGap); };
+    for (auto& t : tools_) place(t->button);
+    for (auto* b : {&devices_, &piano_, &audio_}) place(*b);
+    area.removeFromBottom(12);
+
     // Cards.
-    const int cardHeight = 136;
-    juce::Rectangle<int> cards[3];
-    if (narrow) {
-        auto top = area.removeFromTop(cardHeight);
-        cards[0] = top.removeFromLeft((top.getWidth() - 8) / 2); top.removeFromLeft(8); cards[1] = top;
-        area.removeFromTop(8);
-        cards[2] = area.removeFromTop(92);
-    } else {
-        auto row = area.removeFromTop(cardHeight);
-        const int w = (row.getWidth() - 20) / 3;
-        for (auto& c : cards) { c = row.removeFromLeft(w); row.removeFromLeft(10); }
-    }
-    tempoCard_ = cards[0]; dynamicsCard_ = cards[1]; humanizeCard_ = cards[2];
-    const auto placeControl = [](Control& c, juce::Rectangle<int> r) { c.label.setBounds(r.removeFromLeft(64)); c.slider.setBounds(r); };
+    auto row = area.removeFromBottom(204);
+    const int w = (row.getWidth() - 24) / 3;
+    tempoCard_ = row.removeFromLeft(w); row.removeFromLeft(12);
+    dynamicsCard_ = row.removeFromLeft(w); row.removeFromLeft(12);
+    humanizeCard_ = row;
+    const auto placeControl = [](Control& c, juce::Rectangle<int> r) { c.label.setBounds(r.removeFromLeft(72)); c.slider.setBounds(r); };
     {
-        auto c = tempoCard_.reduced(14, 10).withTrimmedTop(26);
-        placeControl(tempo_, c.removeFromBottom(28));
-        auto row = c.withTrimmedBottom(4);
-        tap_.setBounds(row.removeFromRight(54).withSizeKeepingCentre(54, 36)); row.removeFromRight(kGap);
-        slower_.setBounds(row.removeFromLeft(40).withSizeKeepingCentre(40, 36));
-        faster_.setBounds(row.removeFromRight(40).withSizeKeepingCentre(40, 36));
-        bpm_.setBounds(row);
+        auto c = tempoCard_.reduced(14, 10).withTrimmedTop(28);
+        placeControl(tempo_, c.removeFromBottom(34));
+        c.removeFromBottom(6);
+        tap_.setBounds(c.removeFromBottom(36)); c.removeFromBottom(4);
+        slower_.setBounds(c.removeFromLeft(44).withSizeKeepingCentre(44, 40));
+        faster_.setBounds(c.removeFromRight(44).withSizeKeepingCentre(44, 40));
+        bpm_.setBounds(c);
     }
     {
         auto c = dynamicsCard_.reduced(14, 10).withTrimmedTop(26);
         meter_ = c.removeFromBottom(4);
-        const int h = c.getHeight() / 3;
-        placeControl(dynamics_, c.removeFromTop(h)); placeControl(range_, c.removeFromTop(h)); placeControl(volume_, c.removeFromTop(h));
+        c.removeFromBottom(4);
+        const int h = c.getHeight() / 5;
+        for (auto* control : {&dynamics_, &range_, &left_, &right_, &volume_}) placeControl(*control, c.removeFromTop(h));
     }
     {
-        auto c = humanizeCard_.reduced(14, 10).withTrimmedTop(28);
-        if (narrow) { humanize_.setBounds(c.removeFromLeft(84)); character_.setBounds(c.removeFromLeft(190).withSizeKeepingCentre(190, 32)); c.removeFromLeft(12); placeControl(amount_, c); }
-        else { auto row = c.removeFromTop(c.getHeight() / 2); humanize_.setBounds(row.removeFromLeft(88)); character_.setBounds(row.withSizeKeepingCentre(row.getWidth(), 32)); placeControl(amount_, c); }
+        auto c = humanizeCard_.reduced(14, 10).withTrimmedTop(34);
+        auto top = c.removeFromTop(44);
+        humanize_.setBounds(top.removeFromLeft(90));
+        character_.setBounds(top.withSizeKeepingCentre(top.getWidth(), 34));
+        c.removeFromTop(8);
+        placeControl(amount_, c.removeFromTop(40));
     }
-    area.removeFromTop(8);
+    area.removeFromBottom(14);
 
-    // Panels.
-    status_.setBounds(area.removeFromBottom(22));
-    area.removeFromBottom(4);
-    auto toggles = area.removeFromTop(32);
-    for (auto* b : {&showKeyboard_, &showRoll_, &showAutomation_, &showParts_}) { b->setBounds(toggles.removeFromLeft(104)); toggles.removeFromLeft(kGap); }
-    area.removeFromTop(8);
-    const bool roll = showRoll_.getToggleState(), automation = showAutomation_.getToggleState(), parts = showParts_.getToggleState(), keys = showKeyboard_.getToggleState();
-    if (!keys) keyboard_.releaseComputerKeys();
-    roll_.setVisible(roll); lane_.setVisible(automation); parameter_.setVisible(automation); clearLane_.setVisible(automation); parts_.setVisible(parts); keyboard_.setVisible(keys);
-    if (parts) { parts_.setBounds(area.removeFromTop(juce::jmin(juce::jmax(PartsPanel::kRow, parts_.idealHeight()), area.getHeight() / 2))); area.removeFromTop(6); }
-    if (keys) { keyboard_.setBounds(roll || automation ? area.removeFromBottom(juce::jlimit(96, 170, area.getHeight() / 3)) : area.removeFromBottom(juce::jmin(260, area.getHeight()))); area.removeFromBottom(6); }
-    if (automation) {
-        auto a = roll ? area.removeFromBottom(juce::jlimit(96, 200, area.getHeight() / 2)) : area;
-        auto bar = a.removeFromTop(30);
-        parameter_.setBounds(bar.removeFromLeft(190)); bar.removeFromLeft(kGap); clearLane_.setBounds(bar.removeFromLeft(66));
-        a.removeFromTop(4);
-        lane_.setBounds(a);
-        area.removeFromBottom(6);
-    }
-    if (roll) roll_.setBounds(area);
+    // Transport and position, above the cards.
+    auto play = area.removeFromBottom(112);
+    progress_ = juce::Rectangle<int>(16, play.getBottom() + 5, getWidth() - 32, 3);
+    positionArea_ = play.removeFromRight(juce::jmax(250, w));
+    play.removeFromRight(14);
+    play = play.withSizeKeepingCentre(play.getWidth(), 74);
+    rewind_.setBounds(play.removeFromLeft(58).withSizeKeepingCentre(58, 42)); play.removeFromLeft(kGap + 2);
+    continueMenu_.setBounds(play.removeFromRight(38).withSizeKeepingCentre(38, 42)); play.removeFromRight(kGap);
+    const int unit = (play.getWidth() - 2 * kGap) / 7;
+    play_.setBounds(play.removeFromLeft(2 * unit)); play.removeFromLeft(kGap);
+    stop_.setBounds(play.removeFromLeft(2 * unit)); play.removeFromLeft(kGap);
+    continue_.setBounds(play);
 }
 
 bool MainComponent::keyPressed(const juce::KeyPress& k) {
@@ -568,10 +602,10 @@ bool MainComponent::keyPressed(const juce::KeyPress& k) {
     if (k == KeyPress('s', kCommand, 0)) { save(false); return true; }
     if (k == KeyPress('s', kCommand | kShift, 0)) { save(true); return true; }
     if (k == KeyPress('o', kCommand, 0)) { open_.triggerClick(); return true; }
-    return keyboard_.isVisible() && KeyboardView::isComputerKey(k); // Handled in keyStateChanged.
+    return keyboard_.isShowing() && KeyboardView::isComputerKey(k); // Handled in keyStateChanged.
 }
 
-bool MainComponent::keyStateChanged(bool) { return keyboard_.isVisible() && !bpm_.isBeingEdited() && keyboard_.computerKeysChanged(); }
+bool MainComponent::keyStateChanged(bool) { return keyboard_.isShowing() && !bpm_.isBeingEdited() && keyboard_.computerKeysChanged(); }
 
 void MainComponent::say(const juce::String& text, bool isError) {
     status_.setColour(juce::Label::textColourId, isError ? colour::playhead : colour::inkSoft);

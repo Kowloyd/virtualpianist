@@ -34,6 +34,9 @@ void Score::sortEvents() {
         std::stable_sort(t.controls.begin(), t.controls.end(),
                          [](const ControlEvent& a, const ControlEvent& b) { return a.tick < b.tick; });
     }
+    std::stable_sort(dynamics.begin(), dynamics.end(), [](const DynamicMark& a, const DynamicMark& b) { return a.tick < b.tick; });
+    std::stable_sort(hairpins.begin(), hairpins.end(), [](const Hairpin& a, const Hairpin& b) { return a.start < b.start; });
+    if (!slurs.empty()) std::erase_if(slurs, [this](const Slur& s) { return findNote(s.first) == nullptr || findNote(s.last) == nullptr; });
 }
 
 } // namespace va

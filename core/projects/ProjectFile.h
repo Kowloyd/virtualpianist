@@ -12,7 +12,7 @@ namespace va {
 /// Upgrades a serialised document from version N to N + 1, where N is its position in the list + 1.
 using ProjectMigration = std::function<Result<std::string>(const std::string& json)>;
 
-inline constexpr int kProjectFormatVersion = 2;
+inline constexpr int kProjectFormatVersion = 3;
 
 /// The upgrades from every earlier format to the current one.
 const std::vector<ProjectMigration>& builtInMigrations();

@@ -101,9 +101,11 @@ void PartsPanel::refresh() {
     resized();
 }
 
+void PartsPanel::paint(juce::Graphics& g) { g.fillAll(colour::window); }
+
 void PartsPanel::resized() {
-    viewport_.setBounds(getLocalBounds());
-    const int w = getWidth() - (static_cast<int>(rows_.size()) * kRow > getHeight() ? viewport_.getScrollBarThickness() : 0);
+    viewport_.setBounds(getLocalBounds().reduced(8));
+    const int w = viewport_.getWidth() - (static_cast<int>(rows_.size()) * kRow > viewport_.getHeight() ? viewport_.getScrollBarThickness() : 0);
     list_.setSize(w, static_cast<int>(rows_.size()) * kRow);
     for (std::size_t i = 0; i < rows_.size(); ++i) rows_[i]->setBounds(0, static_cast<int>(i) * kRow, w, kRow);
 }

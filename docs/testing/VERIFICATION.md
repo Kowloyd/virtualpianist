@@ -1,17 +1,19 @@
-# Verification record, version 0.3.0
+# Verification record, version 0.4.0
 
 Run on 30 December 2026, Ubuntu 24.04 x64.
 
 | Check | Result |
 |---|---|
-| Core tests, GCC 13.3 and Clang 18.1, warnings as errors | 93 of 93 passed with both |
-| Core tests, address and undefined-behaviour sanitizers | 93 of 93 passed, no findings |
-| Core tests, thread sanitizer | 93 of 93 passed. It first found a race while loading the piano, which was fixed |
-| Interface tests on a virtual display | 22 of 22 passed |
-| Clean build from the release zip | Done for 0.2.0, not repeated for 0.3.0 |
+| Core tests, GCC 13.3 and Clang 18.1, warnings as errors | 110 of 110 passed with both |
+| Core tests, address and undefined-behaviour sanitizers | 110 of 110 passed, no findings |
+| Core tests, thread sanitizer | 110 of 110 passed |
+| Interface tests on a virtual display | 29 of 29 passed |
+| Clean build from the release zip | Done for 0.2.0, not repeated since |
 | Piano | Every fifth key in tune at three sample rates; loudness rises without steps; neighbouring keys within 5 dB; pedals, resonance and loudness limits checked. The app plays it, using 287 MB of memory in all |
-| A real project file saved by 0.1 | Opens |
-| Application run with injected key and mouse events | Opened the demo, Humanize on, keyboard opened, played, STOP in bar 2, CONTINUE from bar 3, MIDI devices opened |
+| Real project files saved by 0.1 and 0.3 | Open |
+| Signs in the score | The demo with pp, f, p, crescendos, accents, staccato, slur, fermata and rit. was rendered; loudness of each bar follows the signs. With the left hand at 40%, only the left hand became softer |
+| Windows of the running application | At the start only the main window is shown (a fault that showed the others was found and fixed); opening, closing and remembering them after a restart work |
+| Application run with injected key and mouse events | Version 0.4: opened the demo, played, STOP in bar 3 offered CONTINUE from bar 4, score, keyboard and parts windows opened. The longer 0.3 run was not repeated |
 
 ## Scenarios from the briefs
 | Scenario | State |

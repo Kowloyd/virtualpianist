@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(VirtualAccompanist VERSION 0.3.0 LANGUAGES C CXX)
+project(VirtualAccompanist VERSION 0.4.0 LANGUAGES C CXX)
 
 option(VA_BUILD_DESKTOP "Build the desktop application (needs JUCE)" ON)
 option(VA_BUILD_TESTS "Build the unit tests" ON)
@@ -34,6 +34,9 @@ add_library(va_core STATIC
     core/score/TempoMap.cpp
     core/score/Score.cpp
     core/score/Phrases.cpp
+    core/score/Hands.cpp
+    core/score/Markings.cpp
+    core/notation/Engraver.cpp
     core/score/MidiConversion.cpp
     core/automation/Parameters.cpp
     core/automation/AutomationLane.cpp

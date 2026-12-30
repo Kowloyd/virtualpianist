@@ -1,5 +1,5 @@
 #pragma once
-/// \file StringField.h  The header artwork: 88 strings under a cast plate. A string lights up while its key sounds.
+/// \file PhotoBackdrop.h  The photograph behind the main window. Its strings light up while their keys sound.
 #include <array>
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -13,17 +13,18 @@ struct KeyState {
 };
 using KeyStates = std::array<KeyState, 128>;
 
-class StringField final : public juce::Component {
+class PhotoBackdrop final : public juce::Component {
 public:
-    StringField() { setInterceptsMouseClicks(false, false); setBufferedToImage(false); }
+    explicit PhotoBackdrop(juce::Image photo) : photo_(std::move(photo)) { setInterceptsMouseClicks(false, false); setOpaque(true); }
     /// Call regularly: strings fade after their key is released.
     void update(const KeyStates& keys);
     void paint(juce::Graphics&) override;
     void resized() override { background_ = {}; }
 private:
+    /// Follows the strings in the photograph, measured on it; treble at the top.
     [[nodiscard]] juce::Line<float> stringLine(int index) const;
-    void drawBackground();
-    juce::Image background_;
+    [[nodiscard]] juce::Rectangle<float> photoArea() const;
+    juce::Image photo_, background_;
     std::array<float, 88> glow_{};
     std::array<juce::Colour, 88> colour_{};
 };
